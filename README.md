@@ -1,4 +1,8 @@
-# Instinct Widget (Android)
+# tindak
+
+Personal reminder/todo tooling: **tindak** (Android app + home-screen widget, `app/`), **tindak** (webxdc shared-list mini-app for DeltaChat, `webxdc/`), and **tindak** (hosted review-canvas page source, `tindak/`).
+
+## tindak - Android widget
 
 A home-screen widget and companion app that shows my Instinct reminders and todos on my phone. The list syncs through an encrypted page that only the paired phone can read.
 
