@@ -3,7 +3,8 @@ name: tindak dcmig2 Android Qualification
 on:
   workflow_dispatch:
   push:
-    branches: ["**"]
+    # The separate-install candidate has its own bounded build workflow.
+    branches-ignore: [qualification/tindak-phone-smoke]
 
 permissions:
   contents: read
