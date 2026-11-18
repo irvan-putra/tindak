@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.10'
       - name: Verify compact and existing RemoteViews
-        run: ./gradlew testDebugUnitTest --no-daemon --tests 'com.vanipy.tindak.WidgetCompactTest' --tests 'com.vanipy.tindak.WidgetRemoteApplyTest'
+        run: ./gradlew testDebugUnitTest --no-daemon --tests 'com.vanipy.tindak.WidgetCompactTest' --tests 'com.vanipy.tindak.WidgetRemoteApplyTest' --tests 'com.vanipy.tindak.DualFeedTest' --tests 'com.vanipy.tindak.DualFeedRenderTest'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -27,6 +27,7 @@ jobs:
             /tmp/tindak-compact-row.png
             /tmp/tindak-onecell-counter.png
             /tmp/tindak-span-*.png
+            /tmp/dual-*.png
           if-no-files-found: warn
       - name: Build debug-only host fixture (not a signed public release)
         run: ./gradlew assembleDebug --no-daemon
