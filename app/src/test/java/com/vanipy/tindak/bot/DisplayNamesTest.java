@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class DisplayNamesTest {
     @Test public void visibleAliasesUseTheFamilyName() {
         assertEquals("tindak-v0.4.7.xdc", DisplayNames.text("tindak-v0.4.7.xdc"));
-        assertEquals("tindak / tindak / tindak", DisplayNames.text("tindak / TINDAK / tindak"));
+        assertEquals("tindak / tindak / tindak", DisplayNames.text("tindak / tindak / tindak"));
     }
     @Test public void ordinaryNamesAndMissingValuesArePreserved() {
         assertEquals("notes.xdc", DisplayNames.text("notes.xdc"));

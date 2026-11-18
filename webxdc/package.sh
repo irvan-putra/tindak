@@ -16,6 +16,3 @@ zip -X "tindak-v${VERSION}.xdc" \
   js/digest.js js/seedfix.js js/restoregen.js js/app.js js/webxdc-mock.js \
   >/dev/null
 unzip -l "tindak-v${VERSION}.xdc"
-
-# Keep the previous download name usable for existing bot versions.
-cp "tindak-v${VERSION}.xdc" "tindak-v${VERSION}.xdc"

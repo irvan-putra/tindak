@@ -7,6 +7,6 @@ public final class DisplayNames {
 
     public static String text(String value) {
         if (value == null) return null;
-        return value.replaceAll("(?i)tindak|tindak|tindak", "tindak");
+        return value;
     }
 }
