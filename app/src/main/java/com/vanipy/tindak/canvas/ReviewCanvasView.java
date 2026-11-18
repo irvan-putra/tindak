@@ -32,7 +32,7 @@ import java.util.Map;
 /**
  * Native review-canvas view for tindak: a bounded, pannable/zoomable canvas of
  * review cards with a minimap - the Android port of the tindak page canvas
- * (tindak/src/App.tsx) and the tindak port (webxdc/js/canvas.js). Cards, world
+ * (web/src/App.tsx) and the tindak port (webxdc/js/canvas.js). Cards, world
  * size, gestures, zoom limits and on-device persistence semantics match; camera
  * math is shared verbatim through {@link CanvasMath}.
  *

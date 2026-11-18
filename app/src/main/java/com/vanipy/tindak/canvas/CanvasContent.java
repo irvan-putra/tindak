@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Card content for the review canvas, verbatim from the tindak page source
- * (tindak/src/App.tsx). Pure data, no Android imports.
+ * (web/src/App.tsx). Pure data, no Android imports.
  *
  * A card body is a list of blocks: PARA (paragraph, optionally muted), LIST
  * (bullet items) or LINK (a standalone URL line). Paragraph text is a list of

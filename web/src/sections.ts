@@ -400,19 +400,19 @@ export const SECTIONS: Section[] = [
     "link": "tindak",
     "files": [
       {
-        "path": "tindak/README.md",
+        "path": "web/README.md",
         "lines": 16
       },
       {
-        "path": "tindak/src/App.tsx",
+        "path": "web/src/App.tsx",
         "lines": 474
       },
       {
-        "path": "tindak/src/main.tsx",
+        "path": "web/src/main.tsx",
         "lines": 7
       },
       {
-        "path": "tindak/src/style.css",
+        "path": "web/src/style.css",
         "lines": 104
       }
     ],
@@ -698,7 +698,7 @@ export const SECTIONS: Section[] = [
         "note": "21.7 MB binary"
       },
       {
-        "path": "tindak/src/photos/review-concept-hero.png",
+        "path": "web/src/photos/review-concept-hero.png",
         "lines": null,
         "note": "1.3 MB binary"
       },
@@ -758,54 +758,54 @@ export const SECTIONS: Section[] = [
     "tag": "Review surface - source",
     "icon": "🧱",
     "purpose": "The static Pages variant of this review: its own app, build script, and the generator that produced these cards.",
-    "link": "tindak/review",
+    "link": "web/review",
     "files": [
       {
-        "path": "tindak/review/App.tsx",
+        "path": "web/review/App.tsx",
         "lines": 1000
       },
       {
-        "path": "tindak/review/static.css",
+        "path": "web/review/static.css",
         "lines": 266
       },
       {
-        "path": "tindak/review/main.tsx",
+        "path": "web/review/main.tsx",
         "lines": 7
       },
       {
-        "path": "tindak/review/files-shim.tsx",
+        "path": "web/review/files-shim.tsx",
         "lines": 68
       },
       {
-        "path": "tindak/review/index.html",
+        "path": "web/review/index.html",
         "lines": 14
       },
       {
-        "path": "tindak/review/build.sh",
+        "path": "web/review/build.sh",
         "lines": 17
       },
       {
-        "path": "tindak/review/package.json",
+        "path": "web/review/package.json",
         "lines": 13
       },
       {
-        "path": "tindak/review/package-lock.json",
+        "path": "web/review/package-lock.json",
         "lines": 530
       },
       {
-        "path": "tindak/review/README.md",
+        "path": "web/review/README.md",
         "lines": 50
       },
       {
-        "path": "tindak/review/.gitignore",
+        "path": "web/review/.gitignore",
         "lines": 2
       },
       {
-        "path": "tindak/tools/gen_sections.py",
+        "path": "web/tools/gen_sections.py",
         "lines": 263
       },
       {
-        "path": "tindak/src/sections.ts",
+        "path": "web/src/sections.ts",
         "lines": null,
         "note": "generated - self-size excluded to avoid self-reference"
       }

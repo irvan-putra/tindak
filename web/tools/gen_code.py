@@ -24,7 +24,7 @@ SHORT = COMMIT[:7]
 J = 'app/src/main/java/com/vanipy/tindak/'
 P = 'app/src/main/python/'
 W = 'webxdc/'
-R = 'tindak/'
+R = 'web/'
 
 # id, container, name, tech, principal (responsibility source), files,
 # sections (review slices covering these files), shared/dev_only flags.

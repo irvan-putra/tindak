@@ -328,10 +328,10 @@ export const COMPONENTS: C4Component[] = [
     "tech": "React/TypeScript",
     "resp": "Static landing page for the repo, served on GitHub Pages.",
     "files": [
-      "tindak/src/App.tsx",
-      "tindak/src/main.tsx",
-      "tindak/src/style.css",
-      "tindak/README.md"
+      "web/src/App.tsx",
+      "web/src/main.tsx",
+      "web/src/style.css",
+      "web/README.md"
     ],
     "sections": [
       "this-page"
@@ -346,16 +346,16 @@ export const COMPONENTS: C4Component[] = [
     "tech": "React/TypeScript - this canvas",
     "resp": "This review canvas: zoom-banded C4 map plus the section review workflow.",
     "files": [
-      "tindak/review/App.tsx",
-      "tindak/review/static.css",
-      "tindak/review/main.tsx",
-      "tindak/review/files-shim.tsx",
-      "tindak/review/index.html",
-      "tindak/review/build.sh",
-      "tindak/review/package.json",
-      "tindak/review/package-lock.json",
-      "tindak/review/README.md",
-      "tindak/review/.gitignore"
+      "web/review/App.tsx",
+      "web/review/static.css",
+      "web/review/main.tsx",
+      "web/review/files-shim.tsx",
+      "web/review/index.html",
+      "web/review/build.sh",
+      "web/review/package.json",
+      "web/review/package-lock.json",
+      "web/review/README.md",
+      "web/review/.gitignore"
     ],
     "sections": [
       "review-src"
@@ -370,8 +370,8 @@ export const COMPONENTS: C4Component[] = [
     "tech": "Python - generates sections.ts",
     "resp": "Generates sections.ts (file inventory and digests) from a repo checkout.",
     "files": [
-      "tindak/tools/gen_sections.py",
-      "tindak/src/sections.ts"
+      "web/tools/gen_sections.py",
+      "web/src/sections.ts"
     ],
     "sections": [
       "review-src"
@@ -1257,7 +1257,7 @@ export const CODE_FILES: Record<string, CodeFile> = {
   "app/src/main/java/com/instinct/widget/canvas/ReviewCanvasView.java": {
     "path": "app/src/main/java/com/instinct/widget/canvas/ReviewCanvasView.java",
     "lines": 637,
-    "role": "Native review-canvas view for tindak: a bounded, pannable/zoomable canvas of * review cards with a minimap - the Android port of the tindak page canvas * (tindak/src/App.tsx) and the tindak port (webxdc/js/canvas.js).",
+    "role": "Native review-canvas view for tindak: a bounded, pannable/zoomable canvas of * review cards with a minimap - the Android port of the tindak page canvas * (web/src/App.tsx) and the tindak port (webxdc/js/canvas.js).",
     "els": [
       {
         "name": "ReviewCanvasView",
@@ -1281,7 +1281,7 @@ export const CODE_FILES: Record<string, CodeFile> = {
   "app/src/main/java/com/instinct/widget/canvas/CanvasContent.java": {
     "path": "app/src/main/java/com/instinct/widget/canvas/CanvasContent.java",
     "lines": 107,
-    "role": "Card content for the review canvas, verbatim from the tindak page source * (tindak/src/App.tsx).",
+    "role": "Card content for the review canvas, verbatim from the tindak page source * (web/src/App.tsx).",
     "els": [
       {
         "name": "CanvasContent",
@@ -1808,8 +1808,8 @@ export const CODE_FILES: Record<string, CodeFile> = {
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/src/App.tsx": {
-    "path": "tindak/src/App.tsx",
+  "web/src/App.tsx": {
+    "path": "web/src/App.tsx",
     "lines": 474,
     "role": null,
     "els": [
@@ -1865,32 +1865,32 @@ export const CODE_FILES: Record<string, CodeFile> = {
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/src/main.tsx": {
-    "path": "tindak/src/main.tsx",
+  "web/src/main.tsx": {
+    "path": "web/src/main.tsx",
     "lines": 7,
     "role": null,
     "els": [],
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/src/style.css": {
-    "path": "tindak/src/style.css",
+  "web/src/style.css": {
+    "path": "web/src/style.css",
     "lines": 105,
     "role": null,
     "els": [],
     "kindNote": "stylesheet",
     "intraRefs": []
   },
-  "tindak/README.md": {
-    "path": "tindak/README.md",
+  "web/README.md": {
+    "path": "web/README.md",
     "lines": 16,
     "role": null,
     "els": [],
     "kindNote": "doc",
     "intraRefs": []
   },
-  "tindak/review/App.tsx": {
-    "path": "tindak/review/App.tsx",
+  "web/review/App.tsx": {
+    "path": "web/review/App.tsx",
     "lines": 1855,
     "role": null,
     "els": [
@@ -1946,24 +1946,24 @@ export const CODE_FILES: Record<string, CodeFile> = {
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/review/static.css": {
-    "path": "tindak/review/static.css",
+  "web/review/static.css": {
+    "path": "web/review/static.css",
     "lines": 644,
     "role": "Static full-screen canvas styles (GitHub Pages variant).",
     "els": [],
     "kindNote": "stylesheet",
     "intraRefs": []
   },
-  "tindak/review/main.tsx": {
-    "path": "tindak/review/main.tsx",
+  "web/review/main.tsx": {
+    "path": "web/review/main.tsx",
     "lines": 7,
     "role": null,
     "els": [],
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/review/files-shim.tsx": {
-    "path": "tindak/review/files-shim.tsx",
+  "web/review/files-shim.tsx": {
+    "path": "web/review/files-shim.tsx",
     "lines": 68,
     "role": "Minimal local stand-ins for the @instinct/files runtime, so the same canvas source builds as a plain static page for GitHub Pages.",
     "els": [
@@ -2011,56 +2011,56 @@ export const CODE_FILES: Record<string, CodeFile> = {
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/review/index.html": {
-    "path": "tindak/review/index.html",
+  "web/review/index.html": {
+    "path": "web/review/index.html",
     "lines": 14,
     "role": null,
     "els": [],
     "kindNote": "page",
     "intraRefs": []
   },
-  "tindak/review/build.sh": {
-    "path": "tindak/review/build.sh",
+  "web/review/build.sh": {
+    "path": "web/review/build.sh",
     "lines": 31,
     "role": "Build the static review canvas for GitHub Pages.",
     "els": [],
     "kindNote": "shell script",
     "intraRefs": []
   },
-  "tindak/review/package.json": {
-    "path": "tindak/review/package.json",
+  "web/review/package.json": {
+    "path": "web/review/package.json",
     "lines": 13,
     "role": null,
     "els": [],
     "kindNote": "data",
     "intraRefs": []
   },
-  "tindak/review/package-lock.json": {
-    "path": "tindak/review/package-lock.json",
+  "web/review/package-lock.json": {
+    "path": "web/review/package-lock.json",
     "lines": 530,
     "role": null,
     "els": [],
     "kindNote": "data",
     "intraRefs": []
   },
-  "tindak/review/README.md": {
-    "path": "tindak/review/README.md",
+  "web/review/README.md": {
+    "path": "web/review/README.md",
     "lines": 50,
     "role": "Review canvas (static, GitHub Pages)",
     "els": [],
     "kindNote": "doc",
     "intraRefs": []
   },
-  "tindak/review/.gitignore": {
-    "path": "tindak/review/.gitignore",
+  "web/review/.gitignore": {
+    "path": "web/review/.gitignore",
     "lines": 2,
     "role": null,
     "els": [],
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/tools/gen_sections.py": {
-    "path": "tindak/tools/gen_sections.py",
+  "web/tools/gen_sections.py": {
+    "path": "web/tools/gen_sections.py",
     "lines": 303,
     "role": "Portable: point at any local tindak checkout and any output path.",
     "els": [
@@ -2080,8 +2080,8 @@ export const CODE_FILES: Record<string, CodeFile> = {
     "kindNote": null,
     "intraRefs": []
   },
-  "tindak/src/sections.ts": {
-    "path": "tindak/src/sections.ts",
+  "web/src/sections.ts": {
+    "path": "web/src/sections.ts",
     "lines": 817,
     "role": "Generated from irvan-putra/tindak @ fbd0213 by gen_sections.py - do not hand-edit.",
     "els": [

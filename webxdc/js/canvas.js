@@ -1,5 +1,5 @@
 // canvas.js - tindak review canvas. Plain-DOM port of the tindak React canvas
-// (tindak/src/App.tsx): same world, cards, gestures, minimap and on-device
+// (web/src/App.tsx): same world, cards, gestures, minimap and on-device
 // layout persistence, adapted to the webxdc dark theme. No dependencies;
 // camera math lives in js/canvas-math.js (shared with the Node test suite).
 //
@@ -23,7 +23,7 @@
     fuzz: '\u{1F3B2}', load: '\u{1F4C8}', smoke: '\u{1F4A8}',
   };
 
-  // Card content, verbatim from tindak/src/App.tsx. Each block is a paragraph
+  // Card content, verbatim from web/src/App.tsx. Each block is a paragraph
   // ('p', 'muted'), bullet list ('ul') or link ('link'). Inline chips are
   // {chip:'real'|'mock', label} segments inside paragraph text arrays.
   const CARDS = {

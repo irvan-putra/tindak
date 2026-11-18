@@ -41,7 +41,7 @@ Unlike the hosted canvas in `../src/App.tsx`, this variant:
 
 ## Build and deploy
 
-    sh tindak/review/build.sh            # writes tindak/review/dist/
+    sh web/review/build.sh            # writes web/review/dist/
     # on the gh-pages branch:
     mkdir -p review && cp /path/to/dist/* review/
     git add review && git commit -m "tindak: static review canvas" && git push

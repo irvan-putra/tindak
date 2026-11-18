@@ -1,6 +1,6 @@
 # tindak
 
-Personal reminder/todo tooling: **tindak for Android** (Android app + home-screen widget, `app/`), **tindak for DeltaChat** (webxdc shared-list mini-app for DeltaChat, `webxdc/`), and **tindak for web** (hosted review-canvas page source, `tindak/`).
+Personal reminder/todo tooling: **tindak for Android** (Android app + home-screen widget, `app/`), **tindak for DeltaChat** (webxdc shared-list mini-app for DeltaChat, `webxdc/`), and **tindak for web** (hosted review-canvas page source, `web/`).
 
 ## tindak - Android widget
 
@@ -21,7 +21,7 @@ Current source uses `com.vanipy.tindak` for the application ID, namespace and An
 
 A first installation starts empty. If `com.vanipy.tindak` is already installed (including the earlier side-by-side candidate), a same-signer update keeps that installation's existing data; it does not reset it. Do not clear data or uninstall as part of setup. Create a pairing key only if the app is unpaired, share only its public key with your feed publisher, enter the resulting encrypted feed address and sync. The optional bot connection is set up separately; never run two copies against the same bot account.
 
-The existing release naming (`tindak-v<version>.apk`) and in-app update path remain. The installer checks this app's package name and signing certificate before offering Android installation. Older-ID apps refuse a new-ID APK rather than replacing themselves.
+Historical release filename aliases and in-app update compatibility remain. The installer checks this app's package name and signing certificate before offering Android installation. Older-ID apps refuse a new-ID APK rather than replacing themselves.
 
 ## What is verified
 
@@ -61,7 +61,7 @@ Building without it works fine - the release APKs are unconfigured public builds
 
 - `app/` - the Android app (plain Java, minSdk 26). `SyncEngine` fetches the feed, `Crypto` decrypts it, `FeedParser` parses it, `WidgetProvider`/`WidgetService` render the home-screen widget. `app/src/main/python/` holds the embedded DeltaChat bot runtime.
 - `webxdc/` - tindak, the webxdc shared-list mini-app for DeltaChat groups (`package.sh` builds the `.xdc`).
-- `tindak/` - authored source of the review-canvas page (React + TypeScript), published through GitHub Pages.
+- `web/` - authored source of the review-canvas page (React + TypeScript), published through GitHub Pages.
 - `tools/encrypt_feed.py` - the publisher side: encrypts a feed JSON to the phone's public key and stamps the generation time. `tools/encrypt_feed.mjs` is the Node twin.
 - `tools/dc_relay/` - durable reply ledger library for bots (duplicate-safe replies across crashes and restarts), with tests.
 - `tools/feed-consistency/` - generic consistency checks comparing a published projection against its source list.

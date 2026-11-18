@@ -1,5 +1,5 @@
 // canvas-math.js - pure camera/layout math for the tindak review canvas.
-// Port of the tindak React canvas math (tindak/src/App.tsx) with no DOM or
+// Port of the tindak React canvas math (web/src/App.tsx) with no DOM or
 // framework dependencies, so the exact same code runs in webxdc webviews and
 // in Node for tests. Mirror of the Android port
 // (app/src/main/java/com/vanipy/tindak/canvas/CanvasMath.java) -
