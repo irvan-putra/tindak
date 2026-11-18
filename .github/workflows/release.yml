@@ -163,7 +163,8 @@ jobs:
           IN_NAME: ${{ inputs.version_name }}
         run: |
           set -euo pipefail
-          gh release create "v$IN_NAME" "tindak-v$IN_NAME.apk" SHA256SUMS \
+          cp "tindak-v$IN_NAME.apk" "tindak-v$IN_NAME.apk"
+          gh release create "v$IN_NAME" "tindak-v$IN_NAME.apk" "tindak-v$IN_NAME.apk" SHA256SUMS \
             --target "$STAMP_SHA" \
             --title "tindak v$IN_NAME" \
             --notes ""

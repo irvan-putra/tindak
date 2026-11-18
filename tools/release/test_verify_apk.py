@@ -36,7 +36,7 @@ class VerifyTest(unittest.TestCase):
             return v.verify('aapt', 'apksigner', self.apk, self.ref, '0.5.12', '27')
     def test_good(self): self.assertEqual(len(self.verify()), 64)
     def test_identity_label_version(self):
-        for a,b in [('com.vanipy.tindak','com.example.other'), ('tindak','Other App'),
+        for a,b in [('com.vanipy.tindak','com.example.other'), ("application-label:'tindak'","application-label:'Other App'"),
                     ("versionCode='27'","versionCode='25'"), ('0.5.12','0.5.10')]:
             self.badging = GOOD.replace(a,b)
             with self.assertRaises(AssertionError): self.verify()
@@ -79,7 +79,7 @@ class VerifyTest(unittest.TestCase):
     def test_fixed_failure_codes(self):
         for needle, replacement, code in [
             ('com.vanipy.tindak', 'com.example.other', 'identity'),
-            ('tindak', 'Other App', 'label'), ('arm64-v8a', 'x86', 'badging_abi')]:
+            ("application-label:'tindak'", "application-label:'Other App'", 'label'), ('arm64-v8a', 'x86', 'badging_abi')]:
             self.badging = GOOD.replace(needle, replacement)
             with self.assertRaises(v.VerificationFailure) as caught: self.verify()
             self.assertEqual(caught.exception.code, code)
