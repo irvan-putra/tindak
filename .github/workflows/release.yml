@@ -168,4 +168,4 @@ jobs:
           gh release create "v$IN_NAME" "tindak-v$IN_NAME.apk" "tindak-v$IN_NAME.apk" SHA256SUMS \
             --target "$STAMP_SHA" \
             --title "tindak v$IN_NAME" \
-            --notes-file docs/releases/0.5.14.md
+            --notes-file "docs/releases/$IN_NAME.md"
