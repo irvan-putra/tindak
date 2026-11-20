@@ -39,7 +39,7 @@ public class MainActivityRenderTest {
         // Robolectric does not run the androidx.startup initializer; the app's
         // onCreate schedules feed auto-sync via WorkManager.getInstance().
         android.content.Context ctx = RuntimeEnvironment.getApplication();
-        ctx.getSharedPreferences("instinct_widget", android.content.Context.MODE_PRIVATE).edit().clear().commit();
+        ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE).edit().clear().commit();
         WorkManagerTestInitHelper.initializeTestWorkManager(ctx);
     }
 
@@ -57,7 +57,7 @@ public class MainActivityRenderTest {
         Prefs.saveFeed(ctx, FEED_JSON, "2026-11-13T02:00:00Z");
         Prefs.saveCheck(ctx);
         // list content applied 3h ago, last successful sync just now
-        ctx.getSharedPreferences("instinct_widget", android.content.Context.MODE_PRIVATE)
+        ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE)
                 .edit().putLong("feed_at", System.currentTimeMillis() - 3L * 3600 * 1000).commit();
         renderTo(a(), "/tmp/integ-main-synced.png");
     }
@@ -70,7 +70,7 @@ public class MainActivityRenderTest {
         Prefs.saveKeys(ctx, "test-private-key", "test-public-key");
         Prefs.saveFeed(ctx, FEED_JSON, "2026-11-13T02:00:00Z");
         long now = System.currentTimeMillis();
-        ctx.getSharedPreferences("instinct_widget", android.content.Context.MODE_PRIVATE).edit()
+        ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE).edit()
                 .putLong("check_at", now - 60000)
                 .putLong("check_attempt_at", now).putString("check_error", "timed out")
                 .commit();
@@ -84,7 +84,7 @@ public class MainActivityRenderTest {
         android.content.Context ctx = RuntimeEnvironment.getApplication();
         Prefs.saveKeys(ctx, "test-private-key", "test-public-key");
         long now = System.currentTimeMillis();
-        ctx.getSharedPreferences("instinct_widget", android.content.Context.MODE_PRIVATE).edit()
+        ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE).edit()
                 .putString("feed", FEED_JSON).putString("feed_gen", "2026-11-13T02:00:00Z")
                 .putLong("feed_at", now - 3L * 3600 * 1000).commit();
         renderTo(a(), "/tmp/integ-main-legacy.png");

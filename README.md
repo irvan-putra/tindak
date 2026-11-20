@@ -121,3 +121,20 @@ Current display name across Android, webxdc and web is **tindak**. Android remai
 ## Android 0.5.16 rename update
 
 Current source, future asset outputs and update checks use tindak only. The package, signer, paired feed and list data stay unchanged. Old compatibility asset names are no longer accepted. Release-page download names were cleaned separately without rebuilding historical signed binaries. The mini-app 0.4.9 uses a renamed local canvas-layout key, which may reset layout and zoom but not list items. Post-tap content rendering and physical Samsung runtime remain unverified. See `docs/releases/0.5.16.md`.
+
+
+## Tindak identity reset, 20 November 2026
+
+The project repository, Android package (`com.vanipy.tindak`), updater artifact names,
+widget actions and browser/miniapp local storage now use tindak. The actual task app
+is served at `/tindak/`, not a redirect. The review prototype and code canvas remain
+separate under `/tindak/review/` and `/tindak/code-review/`.
+
+Android0.5.20 is a separate install from previous `com.vanipy.tindak` APKs. Existing
+configuration and browser state are not migrated. Tagged historical releases remain
+available unchanged. The new install needs its own on-device pairing key and feed
+setup before it can decrypt reminders. This change does not re-pair the phone, alter
+an existing bot account or publish/send a miniapp into a real chat. Reminder content
+and the existing encrypted feed are not deleted or reset. Do not uninstall the old
+app until you have finished any setup you still need. Browser tasks remain local,
+without Android task sync or timed alerts.

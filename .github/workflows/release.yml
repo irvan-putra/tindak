@@ -32,7 +32,7 @@ jobs:
     # patuh pre-publish source gate: package, version format, label,
     # permission/license drift, family icon geometry. Runs on the tree being
     # released (pre-stamp state, which must itself stay clean).
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@42fbdaded0107faf601932102c07d1d081991c3d
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@f573dfb242b3bc57f919416cff2b93d30381d39d
     with:
       app: tindak
       published: false
@@ -94,7 +94,7 @@ jobs:
           git config user.name "irvan-putra"
           git config user.email "irvan.putra@gmail.com"
           python3 tools/version_icons.py
-          git add app/build.gradle app/src/main/res/mipmap-*/ic_launcher.png
+          git add app/build.gradle app/src/main/res/mipmap-* app/src/main/res/drawable-xxxhdpi app/src/main/res/values/colors.xml
           git commit -m "release: stamp v$IN_NAME ($IN_CODE)"
           git push origin HEAD:main
           echo "STAMP_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
@@ -186,7 +186,7 @@ jobs:
     # the stamped candidate version) before anything is published. This is the
     # preventive boundary.
     needs: build
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@42fbdaded0107faf601932102c07d1d081991c3d
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@f573dfb242b3bc57f919416cff2b93d30381d39d
     with:
       app: tindak
       published: false
@@ -220,7 +220,7 @@ jobs:
     # post-publish: verifies the live release (tag, APK name, checksum,
     # gallery card, downloaded sha256, packaged icon). Detects, cannot undo.
     needs: publish
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@42fbdaded0107faf601932102c07d1d081991c3d
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@f573dfb242b3bc57f919416cff2b93d30381d39d
     with:
       app: tindak
       published: true

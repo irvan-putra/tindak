@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 public class Prefs {
-    private static final String NAME = "instinct_widget";
+    private static final String NAME = "tindak_widget";
     static SharedPreferences get(Context c) { return c.getSharedPreferences(NAME, Context.MODE_PRIVATE); }
     private static class FeedScope extends android.content.ContextWrapper {
         final boolean demo;

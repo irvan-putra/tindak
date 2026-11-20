@@ -6,7 +6,7 @@
 
     var WORLD = { w: 1760, h: 1420 };
     var ZMIN = 0.15, ZMAX = 2.5;
-    var SAVE_KEY = 'review-canvas.v1';
+    var SAVE_KEY = 'tindak-prototype-review.v1';
 
     var CARD_SIZES = {
         change: { w: 380, h: 300 }, permanence: { w: 380, h: 210 },

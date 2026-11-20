@@ -14,7 +14,7 @@ adb('install','-r','host-apks/tindak.apk');adb('install','-r','tools/family-smok
 # run-as uses the disposable debug app uid, never adb root.
 feed=json.dumps(dict(sections=[dict(id='synthetic',title='Sample list',items=[dict(id=str(i),title='Read chapter '+str(i),note='Next small step',status='open')for i in range(1,7)])]))
 r=E.Element('map');E.SubElement(r,'string',name='feed').text=feed;E.ElementTree(r).write('/tmp/family-profile.xml',encoding='utf-8')
-adb('push','/tmp/family-profile.xml','/data/local/tmp/family-profile.xml');adb('shell','run-as','com.vanipy.tindak','mkdir','-p','shared_prefs');adb('shell','run-as','com.vanipy.tindak','cp','/data/local/tmp/family-profile.xml','shared_prefs/instinct_widget.xml')
+adb('push','/tmp/family-profile.xml','/data/local/tmp/family-profile.xml');adb('shell','run-as','com.vanipy.tindak','mkdir','-p','shared_prefs');adb('shell','run-as','com.vanipy.tindak','cp','/data/local/tmp/family-profile.xml','shared_prefs/tindak_widget.xml')
 adb('shell','appwidget','grantbind','--package','com.vanipy.widgethost','--user','0')
 adb('shell','am','start','-W','-n','com.vanipy.widgethost/.HostActivity','--ei','single','0','--ei','spanX','1','--ei','spanY','1')
 found=None

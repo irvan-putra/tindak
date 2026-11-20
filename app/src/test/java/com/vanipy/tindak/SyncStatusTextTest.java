@@ -22,7 +22,7 @@ public class SyncStatusTextTest {
     @Before
     public void setUp() {
         c = RuntimeEnvironment.getApplication();
-        prefs = c.getSharedPreferences("instinct_widget", Context.MODE_PRIVATE);
+        prefs = c.getSharedPreferences("tindak_widget", Context.MODE_PRIVATE);
         prefs.edit().clear().commit();
     }
 

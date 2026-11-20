@@ -41,3 +41,5 @@ then the existing review bundle and historical shared-list simulation, then only
 these browser assets under `tasks/`. It refuses preexisting changes outside those
 additive paths. Existing review and root pages stay at their current URLs.
 Naming and any future sync transport require their own decisions.
+
+The project root /tindak/ serves the app directly, without a redirect. The renamed app uses fresh browser storage and a new backup format marker. Older browser/config state is not migrated, per the requested identity reset.
