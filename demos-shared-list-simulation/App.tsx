@@ -199,7 +199,7 @@ export default function App() {
       </p>
       <p style={{ fontSize: 13 }}>
         <a href="https://github.com/irvan-putra/tindak/commit/dcc8257cb1d43b45cb4ec1fd7b784bb5b8558b37" target="_blank" rel="noreferrer" style={{ color: '#7A5AF8' }}>
-          Historical source: Tindak at dcc8257
+          Historical source: tindak at dcc8257
         </a>
         <span style={{ color: '#98A2B3', fontSize: 12 }}>
           {' '}- public prototype source; this page ships the built v0.4 package.
