@@ -23,7 +23,7 @@ tindak is not tied to one owner. To run it with your own Instinct:
 
 1. Install the latest APK from this repo's Releases and open the app.
 2. Tap "Create pairing key" and send the shown public key to your Instinct (the public key is not secret; the private key never leaves the phone).
-3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json); an item may carry an optional `"category"` string, which shows as a small project label under its row) and encrypts it to that public key:
+3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json); an item may carry an optional `"category"` string, which shows as a small project label under its row, and an optional `"when"` string - an ISO date like `2026-01-12` or a datetime with offset like `2026-01-12T09:00:00+07:00` - which shows as the row's date line, so an upcoming row always carries its date) and encrypts it to that public key:
 
    ```
    pip install cryptography
@@ -40,7 +40,7 @@ Anyone with the page link can fetch it, but the content is ciphertext only the p
 
 Active test builds, published on this repository's Releases page. Per-version changes are in [CHANGELOG.md](CHANGELOG.md).
 
-- **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch. **v0.5.24** removed the menu's review-canvas prototype, history view and embedded DeltaChat bot (with its native runtime and permissions); pairing key, feed address and cached list survive the update.
+- **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch. **v0.5.24** removed the menu's review-canvas prototype, history view and embedded DeltaChat bot (with its native runtime and permissions); pairing key, feed address and cached list survive the update. **v0.5.26** removed the in-app updater and its install-packages permission (self-update cancelled; updates are manual downloads from Releases) and adds the row date line from an item's optional `when` field.
 - Branch `unfinished/log-access-v3` holds a partial, unfinished step in the wider log-access work: selectable bot-log text, nested scrolling that preserves vertical drags, and opening at the newest lines. It has been compiled but not run on a device, and is not part of any release - see `UNFINISHED-log-access-v3.md` on that branch.
 
 ## Android identity and fresh setup
@@ -49,7 +49,7 @@ Current source uses `com.vanipy.tindak` for the application ID, namespace and An
 
 A first installation starts empty. If `com.vanipy.tindak` is already installed (including the earlier side-by-side candidate), a same-signer update keeps that installation's existing data; it does not reset it. Do not clear data or uninstall as part of setup. Create a pairing key only if the app is unpaired, share only its public key with your feed publisher, enter the resulting encrypted feed address and sync.
 
-Historical release filename aliases and in-app update compatibility remain. The installer checks this app's package name and signing certificate before offering Android installation. Older-ID apps refuse a new-ID APK rather than replacing themselves.
+Historical release filename aliases remain. There is no in-app updater (removed in v0.5.26 with its install-packages permission): updating is a manual download from Releases, and Android keeps the app's data on a same-signer, same-package update.
 
 ## What is verified
 
@@ -62,7 +62,6 @@ Released code and phone-proven behavior are not the same thing; this section rec
 - Download/list-sync progress and resume (v0.5.4): covered by automated tests; not separately phone-verified.
 - Embedded DeltaChat bot runtime (removed in v0.5.24): basic operation was phone-verified with its own bot account.
 - On-device witness for bot observations (v0.5.3, removed with the bot in v0.5.24): was off by default; never exercised in a real group.
-- In-app update check/install: not yet confirmed end-to-end on a phone.
 - `tools/dc_relay` reply ledger: covered by unit tests; not yet proven against a live DeltaChat account.
 
 ## How it works
