@@ -156,3 +156,7 @@ without Android task sync or timed alerts.
 ---
 
 Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
+
+---
+
+Archived on 29 November 2026 before an About refresh tied to the friend feed story (v0.5.24/v0.5.25). The About description above ("tindak: tasks, reminders, review and shared-list clients") was replaced with one that points a friend's Instinct at the feed tooling. Website field unchanged: https://vanipy.com/tindak/
