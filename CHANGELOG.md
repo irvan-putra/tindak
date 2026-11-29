@@ -17,6 +17,7 @@ tests, code review or local harnesses. See README.md "What is verified".
 
 ## tindak (Android app + home-screen widget)
 
+- **v0.5.27** - Rebuild of v0.5.26 with a new version number so the upgrade-survival check has a second signed APK. No app change. Not phone-verified.
 - **v0.5.26** - Two owner-requested changes (2026-11-29). The in-app updater is removed with its REQUEST_INSTALL_PACKAGES permission (self-update cancelled; updates are manual downloads from Releases): UpdateCheck, UpdateInstall, InstallStatusReceiver, ProgressPump and net/Resumable go, and no install prompt can appear. And every dated row can show its date: an item may carry an optional `when` field (ISO date or datetime with offset), rendered as a date line ("Mon Jan 12" or "Mon Jan 12, 09:00") in the app and on the widget; rows without it render as before, and the note is unchanged. Covered by the remaining unit suite plus new WhenTextTest; not phone-verified.
 
 - **v0.5.25** - Group behavior (owner review 2026-11-29, choice C: date groups first, project label per row, collapsed groups remembered on the device; design only, no date, notification, pairing or data changes). Tapping a group header folds it to the header line with its full count and tapping again unfolds; the fold choice is remembered per feed mode on this device. Feed items may carry an optional `category` string, shown as a small label under the row in the app and the widget (rows without one show no label). The widget stays a flat, active-only list. Covered by FeedViewTest; not phone-verified.
