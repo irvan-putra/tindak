@@ -39,8 +39,8 @@ public class WidgetService extends RemoteViewsService {
             if (json == null) { rows = next; return; }
             try {
                 FeedParser.Feed feed = FeedParser.parse(json);
-                // widget stays a flat list, active items only (finished rows are history)
-                next.addAll(FeedView.items(feed, false));
+                // widget stays a flat list, active items only (finished rows stay in the cached feed)
+                next.addAll(FeedView.items(feed));
             } catch (Exception ignored) { }
             rows = next;
         }

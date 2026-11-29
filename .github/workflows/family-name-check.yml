@@ -13,11 +13,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.10'
-      - name: Verify display names and unchanged asset compatibility
-        run: ./gradlew testDebugUnitTest --no-daemon --tests 'com.vanipy.tindak.bot.DisplayNamesTest' --tests 'com.vanipy.tindak.bot.XdcFetchTest' --tests 'com.vanipy.tindak.bot.PublishErrorsTest'
+      - name: Run the full unit suite
+        run: ./gradlew testDebugUnitTest --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -24,7 +24,7 @@ public class FeedViewTest {
             + "{\"id\":\"c\",\"title\":\"Later\",\"items\":[{\"id\":\"5\",\"title\":\"Dropped\",\"status\":\"canceled\"}]}]}";
 
     @Test public void activeHidesFinishedAndDuplicates() throws Exception {
-        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), false, true);
+        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), true);
         assertEquals(3, rows.size()); // header Today, Open one, Going
         assertTrue(rows.get(0) instanceof FeedView.Header);
         assertEquals("Today", ((FeedView.Header) rows.get(0)).title);
@@ -32,14 +32,16 @@ public class FeedViewTest {
         assertEquals("Open one", ((FeedParser.Item) rows.get(1)).title);
     }
 
-    @Test public void historyShowsOnlyFinishedAndDropsEmptyGroups() throws Exception {
-        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), true, true);
-        assertEquals(6, rows.size()); // Today(1) Old(1) Later(1), each with header
-        assertEquals(3, FeedView.items(FeedParser.parse(JSON), true).size());
+    @Test public void finishedOnlySectionsAreDropped() throws Exception {
+        // section c holds only a canceled item: no header, no row
+        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), true);
+        for (Object o : rows) {
+            if (o instanceof FeedView.Header) assertFalse("Later".equals(((FeedView.Header) o).title));
+        }
     }
 
     @Test public void widgetItemsAreFlatAndActive() throws Exception {
-        List<FeedParser.Item> items = FeedView.items(FeedParser.parse(JSON), false);
+        List<FeedParser.Item> items = FeedView.items(FeedParser.parse(JSON));
         assertEquals(2, items.size());
         for (FeedParser.Item it : items) assertFalse(FeedView.isFinished(it.status));
     }

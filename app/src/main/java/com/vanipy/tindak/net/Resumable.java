@@ -16,8 +16,8 @@ import java.util.Properties;
 import java.util.Set;
 
 /**
- * Verified resumable-download core shared by the APK updater (UpdateInstall)
- * and the .xdc fetcher (XdcFetch). One implementation, one audit surface.
+ * Verified resumable-download core used by the APK updater (UpdateInstall).
+ * One implementation, one audit surface.
  *
  * Trust rules:
  *  - the first URL must sit under a caller-pinned prefix, and every redirect

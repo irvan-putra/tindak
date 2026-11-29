@@ -83,15 +83,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.demoMode).setOnClickListener(v -> switchFeedMode());
         findViewById(R.id.configureFeeds).setOnClickListener(v -> configureFeedDialog());
         Button generate = findViewById(R.id.generateKey);
-        findViewById(R.id.openCanvas).setOnClickListener(v ->
-                startActivity(new android.content.Intent(this, com.vanipy.tindak.canvas.ReviewCanvasActivity.class)));
-        findViewById(R.id.historyToggle).setOnClickListener(v -> {
-            Prefs.setShowHistory(this, !Prefs.showHistory(this));
-            drawer.closeDrawers();
-            reload();
-        });
-        findViewById(R.id.openBot).setOnClickListener(v ->
-                startActivity(new android.content.Intent(this, com.vanipy.tindak.bot.BotActivity.class)));
         Button copy = findViewById(R.id.copyKey);
         TextView repair = findViewById(R.id.repair);
         EditText feedUrlInput = findViewById(R.id.feedUrlInput);
@@ -393,28 +384,23 @@ public class MainActivity extends Activity {
 
     private void reload() {
         String json = Prefs.feed(this);
-        boolean history = Prefs.showHistory(this);
         List<Object> rows = new ArrayList<>();
         if (json != null) {
             try {
                 FeedParser.Feed feed = FeedParser.parse(json);
-                // active view hides finished rows; history view shows only those.
+                // the list hides finished rows; finished items stay in the cached feed.
                 // Feed section titles become group headers.
-                rows.addAll(FeedView.rows(feed, history, true));
+                rows.addAll(FeedView.rows(feed, true));
             } catch (Exception ignored) { }
         }
         adapter.setRows(rows);
-        empty.setText(history ? "No finished items" : "Nothing to do");
+        empty.setText("Nothing to do");
         empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
-        TextView toggle = findViewById(R.id.historyToggle);
-        if (toggle != null) toggle.setText(history ? "Back to active items" : "Show history (finished items)");
     }
 
     private void refreshStatus() {
         findViewById(R.id.demoBanner).setVisibility(Prefs.isDemo(this) ? View.VISIBLE : View.GONE);
         ((TextView)findViewById(R.id.demoMode)).setText(Prefs.isDemo(this) ? "Back to real feed" : "Demo (built-in)");
-        findViewById(R.id.openCanvas).setVisibility(Prefs.isDemo(this) ? View.GONE : View.VISIBLE);
-        findViewById(R.id.openBot).setVisibility(Prefs.isDemo(this) ? View.GONE : View.VISIBLE);
         ((TextView)findViewById(R.id.feedMode)).setText(Prefs.isDemo(this) ? "DEMO - bundled synthetic items" : "Real feed");
         lastSync.setText(Prefs.isDemo(this) ? "Built-in demo - offline, no feed needed" : SyncStatusText.build(this, Prefs.status(this)));
     }

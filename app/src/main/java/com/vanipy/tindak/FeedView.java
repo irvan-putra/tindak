@@ -7,9 +7,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Pure selector shared by the app home screen and the widget. The active view hides
- * finished rows (completed, done, canceled, archived); the history view shows only those.
- * Rows repeated by id are shown once. Section titles from the feed become group headers.
+ * Pure selector shared by the app home screen and the widget. Finished rows
+ * (completed, done, canceled, archived) are hidden everywhere; they stay in the
+ * cached feed on-device. Rows repeated by id are shown once. Section titles from
+ * the feed become group headers.
  */
 public final class FeedView {
     private FeedView() { }
@@ -33,20 +34,20 @@ public final class FeedView {
     }
 
     /** Flat items only (widget). */
-    public static List<FeedParser.Item> items(FeedParser.Feed feed, boolean history) {
+    public static List<FeedParser.Item> items(FeedParser.Feed feed) {
         List<FeedParser.Item> out = new ArrayList<>();
-        for (Object o : rows(feed, history, false)) if (o instanceof FeedParser.Item) out.add((FeedParser.Item) o);
+        for (Object o : rows(feed, false)) if (o instanceof FeedParser.Item) out.add((FeedParser.Item) o);
         return out;
     }
 
     /** Header objects and FeedParser.Item objects, empty groups dropped. */
-    public static List<Object> rows(FeedParser.Feed feed, boolean history, boolean headers) {
+    public static List<Object> rows(FeedParser.Feed feed, boolean headers) {
         List<Object> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (FeedParser.Section sec : feed.sections) {
             List<FeedParser.Item> keep = new ArrayList<>();
             for (FeedParser.Item it : sec.items) {
-                if (isFinished(it.status) != history) continue;
+                if (isFinished(it.status)) continue;
                 if (it.id != null && !it.id.isEmpty() && !seen.add(it.id)) continue;
                 keep.add(it);
             }

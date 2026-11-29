@@ -26,7 +26,6 @@ public class DualFeedRenderTest {
         Prefs.saveFeed(c,DualFeedTest.DEMO_JSON,"d");
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
         assertEquals(2,((ListView)a.findViewById(R.id.list)).getAdapter().getCount());
-        assertEquals(View.GONE,a.findViewById(R.id.openBot).getVisibility());
         screenshot(a,"/tmp/dual-demo.png");
         ((androidx.drawerlayout.widget.DrawerLayout)a.findViewById(R.id.drawerLayout)).closeDrawer(androidx.core.view.GravityCompat.START,false);
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
