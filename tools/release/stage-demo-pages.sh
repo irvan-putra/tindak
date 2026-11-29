@@ -15,10 +15,9 @@ BRANCH="$(git -C "$PAGES" symbolic-ref --short -q HEAD || true)"
 if [ -n "$BRANCH" ] && [ "$BRANCH" != gh-pages ]; then
   echo "stage-demo-pages: refusing - expected gh-pages, got $BRANCH" >&2; exit 1
 fi
-# This step follows stage_pages.sh, which may already have changed review/.
-# No preexisting change outside review/ is allowed.
-OUTSIDE_BEFORE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' | grep -v '^code-review/' || true)"
-[ -z "$OUTSIDE_BEFORE" ] || { echo "stage-demo-pages: refusing preexisting changes outside review/:" >&2; echo "$OUTSIDE_BEFORE" >&2; exit 1; }
+# No preexisting change outside the approved additive paths is allowed.
+OUTSIDE_BEFORE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' || true)"
+[ -z "$OUTSIDE_BEFORE" ] || { echo "stage-demo-pages: refusing preexisting changes:" >&2; echo "$OUTSIDE_BEFORE" >&2; exit 1; }
 mkdir -p "$PAGES/shared-list-simulation"
 cp -R "$SRC"/. "$PAGES/shared-list-simulation/"
 OUTSIDE_AFTER="$(git -C "$PAGES" status --porcelain | awk '{print $2}' | grep -Ev '^(code-review/|shared-list-simulation/)' || true)"
