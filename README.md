@@ -17,11 +17,30 @@ unchanged. Source and test details: [browser-tasks](browser-tasks/README.md).
 
 A home-screen widget and companion app that shows my Instinct reminders and todos on my phone. The list syncs through an encrypted page that only the paired phone can read.
 
+## Use tindak with your own Instinct (for friends)
+
+tindak is not tied to one owner. To run it with your own Instinct:
+
+1. Install the latest APK from this repo's Releases and open the app.
+2. Tap "Create pairing key" and send the shown public key to your Instinct (the public key is not secret; the private key never leaves the phone).
+3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json)) and encrypts it to that public key:
+
+   ```
+   pip install cryptography
+   python3 tools/encrypt_feed.py PUBKEY_B64URL < feed.json
+   ```
+
+   `tools/encrypt_feed.mjs` is the Node twin. The script stamps a fresh UTC generation time on every run; the phone rejects a feed that is not strictly newer.
+4. Your Instinct publishes the script's output on a link-public page as `IFW1.<output>` and hands you the page address. The in-app setup accepts feed pages hosted on `files.instinct.com` (every Instinct can publish its own File pages there).
+5. In the app menu choose "Set up real feed", paste the page address, then tap "Sync now".
+
+Anyone with the page link can fetch it, but the content is ciphertext only the paired phone can read.
+
 ## Status
 
 Active test builds, published on this repository's Releases page. Per-version changes are in [CHANGELOG.md](CHANGELOG.md).
 
-- **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch.
+- **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch. **v0.5.24** removed the menu's review-canvas prototype, history view and embedded DeltaChat bot (with its native runtime and permissions); pairing key, feed address and cached list survive the update.
 - **tindak for DeltaChat**: historical release **v0.4.7** (current Tindak 0.4.10 package built and tested locally, not yet distributed) (`.xdc` attachment for DeltaChat).
 - **tindak for web**: review canvas published through GitHub Pages Actions.
 - Branch `unfinished/log-access-v3` holds a partial, unfinished step in the wider log-access work: selectable bot-log text, nested scrolling that preserves vertical drags, and opening at the newest lines. It has been compiled but not run on a device, and is not part of any release - see `UNFINISHED-log-access-v3.md` on that branch.
@@ -30,7 +49,7 @@ Active test builds, published on this repository's Releases page. Per-version ch
 
 Current source uses `com.vanipy.tindak` for the application ID, namespace and Android source packages. It is a separate install from previous `com.vanipy.intodo` and older `com.instinct.widget` builds. No export/import bridge or automatic configuration migration is included. A new installation creates a new private key on device. The existing encrypted feed remains paired to the old client until the new public key is supplied and switching is confirmed. Old app data, widgets and feed are not deleted or reset by publishing this release.
 
-A first installation starts empty. If `com.vanipy.tindak` is already installed (including the earlier side-by-side candidate), a same-signer update keeps that installation's existing data; it does not reset it. Do not clear data or uninstall as part of setup. Create a pairing key only if the app is unpaired, share only its public key with your feed publisher, enter the resulting encrypted feed address and sync. The optional bot connection is set up separately; never run two copies against the same bot account.
+A first installation starts empty. If `com.vanipy.tindak` is already installed (including the earlier side-by-side candidate), a same-signer update keeps that installation's existing data; it does not reset it. Do not clear data or uninstall as part of setup. Create a pairing key only if the app is unpaired, share only its public key with your feed publisher, enter the resulting encrypted feed address and sync.
 
 Historical release filename aliases and in-app update compatibility remain. The installer checks this app's package name and signing certificate before offering Android installation. Older-ID apps refuse a new-ID APK rather than replacing themselves.
 
@@ -43,8 +62,8 @@ Released code and phone-proven behavior are not the same thing; this section rec
 - Background sync (30-minute WorkManager schedule, since v0.5.0): one scheduled-interval test passed on a phone; long-term reliability unverified.
 - Sync footer showing last sync and last list change (v0.5.1): phone-verified.
 - Download/list-sync progress and resume (v0.5.4): covered by automated tests; not separately phone-verified.
-- Embedded DeltaChat bot runtime: basic operation phone-verified with its own bot account; the publish and restore flows are implemented and covered by tests.
-- On-device witness for bot observations (v0.5.3): off by default; not yet exercised in a real group.
+- Embedded DeltaChat bot runtime (removed in v0.5.24): basic operation was phone-verified with its own bot account.
+- On-device witness for bot observations (v0.5.3, removed with the bot in v0.5.24): was off by default; never exercised in a real group.
 - In-app update check/install: not yet confirmed end-to-end on a phone.
 - `tools/dc_relay` reply ledger: covered by unit tests; not yet proven against a live DeltaChat account.
 - tindak: local test harnesses and render checks only; not tested on a phone.
@@ -56,7 +75,6 @@ Released code and phone-proven behavior are not the same thing; this section rec
 - The app loads the page in a hidden WebView, pulls the encrypted payload out of the page bundle, decrypts it on-device, and displays it in the app and the home-screen widget.
 - Every publish is stamped with a fresh UTC generation time; the phone rejects a feed that is not strictly newer (replay/stale protection).
 - Sync runs on a 30-minute background schedule (WorkManager) and on demand: tap Sync in the app or the refresh button on the widget.
-- The app also embeds a Python DeltaChat bot runtime (`app/src/main/python`) that can publish the list to DeltaChat chats and serve list commands. It runs under its own bot account.
 
 ## Configuration
 
@@ -70,7 +88,7 @@ Building without it works fine - the release APKs are unconfigured public builds
 
 ## Layout
 
-- `app/` - the Android app (plain Java, minSdk 26). `SyncEngine` fetches the feed, `Crypto` decrypts it, `FeedParser` parses it, `WidgetProvider`/`WidgetService` render the home-screen widget. `app/src/main/python/` holds the embedded DeltaChat bot runtime.
+- `app/` - the Android app (plain Java, minSdk 26). `SyncEngine` fetches the feed, `Crypto` decrypts it, `FeedParser` parses it, `WidgetProvider`/`WidgetService` render the home-screen widget.
 - `webxdc/` - tindak, the webxdc shared-list mini-app for DeltaChat groups (`package.sh` builds the `.xdc`).
 - `web/` - authored source of the review-canvas page (React + TypeScript), published through GitHub Pages.
 - `tools/encrypt_feed.py` - the publisher side: encrypts a feed JSON to the phone's public key and stamps the generation time. `tools/encrypt_feed.mjs` is the Node twin.
@@ -97,7 +115,7 @@ The debug APK lands in `app/build/outputs/apk/debug/` and is debug-signed. Publi
 
 ## Privacy
 
-- Feed sync only fetches the encrypted page; the app does not upload list data for sync. When the optional embedded bot is started, it publishes list data to the DeltaChat chats it serves, through its own bot account.
+- Feed sync only fetches the encrypted page; the app does not upload list data for sync.
 - No reminders, todos, pairing keys, or personal endpoints are in this repository.
 
 ## Browser simulation demos

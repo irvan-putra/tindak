@@ -12,7 +12,7 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location('verifier', pathlib.Path(__file__).with_name('verify_apk.py'))
 v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
-GOOD = "package: name='com.vanipy.tindak' versionCode='27' versionName='0.5.12'\napplication-label:'tindak'\nnative-code: 'arm64-v8a'\n"
+GOOD = "package: name='com.vanipy.tindak' versionCode='27' versionName='0.5.12'\napplication-label:'tindak'\n"
 CERT = 'a' * 64
 
 class VerifyTest(unittest.TestCase):
@@ -26,7 +26,6 @@ class VerifyTest(unittest.TestCase):
         self.write()
     def write(self, extra=None):
         with zipfile.ZipFile(self.apk, 'w') as z:
-            z.writestr('lib/arm64-v8a/librpcsrv.so', b'fixture')
             for name, data in (extra or {}).items(): z.writestr(name, data)
     def run_tool(self, *args):
         if args[0] == 'aapt': return self.badging if args[2] == 'badging' else self.manifest
@@ -47,7 +46,11 @@ class VerifyTest(unittest.TestCase):
         self.manifest = 'sharedUserId'
         with self.assertRaises(AssertionError): self.verify()
     def test_abi(self):
-        self.write({'lib/x86/libfake.so': b'fixture'})
+        # any native library at all fails: the bot runtime was removed in 0.5.24
+        for lib in ['lib/x86/libfake.so', 'lib/arm64-v8a/librpcsrv.so']:
+            self.write({lib: b'fixture'})
+            with self.assertRaises(AssertionError): self.verify()
+        self.badging = GOOD + "native-code: 'arm64-v8a'\n"
         with self.assertRaises(AssertionError): self.verify()
     def test_private_content(self):
         self.write({'assets/source.txt': b'https://' + b'files.instinct.com/' + b'synthetic-fixture'})
@@ -79,7 +82,8 @@ class VerifyTest(unittest.TestCase):
     def test_fixed_failure_codes(self):
         for needle, replacement, code in [
             ('com.vanipy.tindak', 'com.example.other', 'identity'),
-            ("application-label:'tindak'", "application-label:'Other App'", 'label'), ('arm64-v8a', 'x86', 'badging_abi')]:
+            ("application-label:'tindak'", "application-label:'Other App'", 'label'),
+            ("application-label:'tindak'\n", "application-label:'tindak'\nnative-code: 'arm64-v8a'\n", 'badging_abi')]:
             self.badging = GOOD.replace(needle, replacement)
             with self.assertRaises(v.VerificationFailure) as caught: self.verify()
             self.assertEqual(caught.exception.code, code)
