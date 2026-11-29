@@ -31,7 +31,6 @@ on:
     paths:
       - 'browser-tasks/**'
       - 'review-prototype/**'
-      - 'task-homepage.html'
       - 'demos-shared-list-simulation/**'
       - 'tools/release/**'
       - '.github/workflows/review-pages.yml'
