@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="tindak"
         android:icon="@drawable/ic_launcher"
@@ -21,10 +20,5 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
         </receiver>
         <service android:name=".WidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <receiver android:name=".InstallStatusReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="com.vanipy.tindak.INSTALL_STATUS" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

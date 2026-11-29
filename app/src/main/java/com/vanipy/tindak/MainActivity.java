@@ -28,12 +28,9 @@ import java.util.List;
 public class MainActivity extends Activity {
 
     private TextView lastSync;
-    private String pendingAssetDigest;
-    // Operation guards: each new update download / sync bumps its generation, so
-    // late callbacks queued from a previous operation are dropped, and a terminal
-    // status can never be overwritten by a late progress event.
-    private int updateGen = 0;
-    private boolean updateRunning = false;
+    // Operation guard: each new sync bumps its generation, so late callbacks
+    // queued from a previous sync are dropped, and a terminal status can never
+    // be overwritten by a late progress event.
     private int syncGen = 0;
     private boolean syncRunning = false;
     private boolean syncDataStarted = false;
@@ -110,50 +107,6 @@ public class MainActivity extends Activity {
             Prefs.configureRealFeed(this, SyncEngine.canonicalFeedUrl(url), false);
             Toast.makeText(this, "Feed address saved", Toast.LENGTH_SHORT).show();
         });
-        findViewById(R.id.updateLine).setOnClickListener(v -> {
-            Object asset = v.getTag();
-            if (!(asset instanceof String) || ((String) asset).isEmpty()) return;
-            if (updateRunning) return; // one download at a time; the core also locks
-            TextView line = (TextView) v;
-            ProgressBar bar = findViewById(R.id.updateProgress);
-            if (!UpdateInstall.canInstall(this)) {
-                line.setText("Allow installs from this app, then tap again");
-                UpdateInstall.openInstallPermissionSettings(this);
-                return;
-            }
-            updateRunning = true;
-            final int gen = ++updateGen;
-            line.setEnabled(false);
-            line.setText("downloading update...");
-            bar.setIndeterminate(true); // until the server states a length
-            bar.setProgress(0);
-            bar.setVisibility(View.VISIBLE);
-            UpdateInstall.downloadAndInstall(this, (String) asset, pendingAssetDigest,
-                    new UpdateInstall.Callback() {
-                        @Override public void onStatus(String message) {
-                            if (gen != updateGen) return; // stale operation
-                            updateRunning = false;
-                            line.setEnabled(true);
-                            bar.setVisibility(View.GONE); // every terminal path hides the bar
-                            line.setText(message);
-                        }
-                        @Override public void onProgress(long done, long total) {
-                            if (gen != updateGen || !updateRunning) return; // late event
-                            bar.setVisibility(View.VISIBLE);
-                            if (total > 0) {
-                                int pct = (int) (done * 100 / total);
-                                bar.setIndeterminate(false);
-                                bar.setProgress(pct);
-                                line.setText("downloading update: " + UpdateInstall.mb(done)
-                                        + " / " + UpdateInstall.mb(total) + " (" + pct + "%)");
-                            } else {
-                                // honest unknown total: bytes only, never a fake percent
-                                bar.setIndeterminate(true);
-                                line.setText("downloading update: " + UpdateInstall.mb(done));
-                            }
-                        }
-                    });
-        });
         generate.setOnClickListener(v -> generateKeys());
         if (Prefs.isPaired(this)) generate.setText("Replace pairing key");
         copy.setOnClickListener(v -> copyKey());
@@ -172,7 +125,6 @@ public class MainActivity extends Activity {
             sync();
         }
         ((TextView) findViewById(R.id.version)).setText("v" + BuildConfig.VERSION_NAME);
-        checkForUpdate();
     }
 
     @Override
@@ -238,22 +190,6 @@ public class MainActivity extends Activity {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         cm.setPrimaryClip(ClipData.newPlainText("tindak public key", Prefs.publicKey(this)));
         Toast.makeText(this, "Public key copied. Send it to your assistant's WhatsApp chat.", Toast.LENGTH_LONG).show();
-    }
-
-    // Update-check cadence: on app open and on each manual sync, never in the background.
-    private void checkForUpdate() {
-        UpdateCheck.run(this, (newer, assetUrl, releaseUrl, assetSha256) -> {
-            if (updateRunning) return; // never stomp an active download's line or digest
-            TextView line = findViewById(R.id.updateLine);
-            pendingAssetDigest = assetSha256;
-            if (newer != null) {
-                line.setText("Update available: v" + newer + " - tap to download and install (Android asks you to confirm)");
-                line.setTag(assetUrl);
-                line.setVisibility(View.VISIBLE);
-            } else {
-                line.setVisibility(View.GONE);
-            }
-        });
     }
 
     @Override
@@ -361,7 +297,6 @@ public class MainActivity extends Activity {
                 refreshStatus();
                 Toast.makeText(MainActivity.this, ok ? "Synced" : message, Toast.LENGTH_LONG).show();
                 WidgetProvider.refreshAll(MainActivity.this);
-                if (!Prefs.isDemo(MainActivity.this)) checkForUpdate(); // local demo needs no network
             }
             @Override public void onProgress(String stage, long done, long total) {
                 if (gen != syncGen || !syncRunning) return; // late event after terminal
@@ -380,11 +315,11 @@ public class MainActivity extends Activity {
                         int pct = (int) (done * 100 / total);
                         bar.setIndeterminate(false);
                         bar.setProgress(pct);
-                        lastSync.setText("Syncing: list data " + UpdateInstall.mb(done)
-                                + " / " + UpdateInstall.mb(total) + " (" + pct + "%)");
+                        lastSync.setText("Syncing: list data " + Format.mb(done)
+                                + " / " + Format.mb(total) + " (" + pct + "%)");
                     } else {
                         bar.setIndeterminate(true); // honest unknown total: bytes only
-                        lastSync.setText("Syncing: list data " + UpdateInstall.mb(done));
+                        lastSync.setText("Syncing: list data " + Format.mb(done));
                     }
                 }
             }
@@ -445,6 +380,10 @@ public class MainActivity extends Activity {
             String suffix = "in_progress".equals(item.status) ? "  (in progress)"
                     : FeedView.isFinished(item.status) ? "  (" + item.status + ")" : "";
             ReminderLinks.apply((TextView) v.findViewById(R.id.item_title), item.title + suffix);
+            TextView when = v.findViewById(R.id.item_when);
+            String whenText = WhenText.format(item.when);
+            if (!whenText.isEmpty()) { when.setText(whenText); when.setVisibility(View.VISIBLE); }
+            else when.setVisibility(View.GONE);
             TextView note = v.findViewById(R.id.item_note);
             if (item.note != null && !item.note.isEmpty()) { ReminderLinks.apply(note, item.note); note.setVisibility(View.VISIBLE); }
             else note.setVisibility(View.GONE);

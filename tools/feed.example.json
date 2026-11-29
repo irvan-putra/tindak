@@ -6,7 +6,7 @@
    "title": "Reminders",
    "items": [
     { "id": "r1", "title": "Example water bill", "note": "Monthly on the 5th, around 9:00 AM", "status": "" },
-    { "id": "r2", "title": "Example dentist checkup", "note": "Mon Jan 12, around 9:00 AM", "status": "" }
+    { "id": "r2", "title": "Example dentist checkup", "note": "Mon Jan 12, around 9:00 AM", "status": "", "when": "2026-01-12T09:00:00+07:00" }
    ]
   },
   {
