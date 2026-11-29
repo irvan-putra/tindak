@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stage the task app at the project root and preserve both review pages.
+# Stage the task app at the project root and preserve the review prototype page.
 set -eu
 SRC="$1"
 PAGES="$2"
@@ -12,10 +12,8 @@ BRANCH="$(git -C "$PAGES" symbolic-ref --short -q HEAD || true)"
 [ -z "$BRANCH" ] || [ "$BRANCH" = gh-pages ] || exit 1
 OUTSIDE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' | grep -Ev '^(code-review/|shared-list-simulation/|tasks/)' || true)"
 [ -z "$OUTSIDE" ] || { echo 'Unexpected pending page changes' >&2; exit 1; }
-# The original full code-review canvas is built under code-review/ first.
-[ -f "$PAGES/code-review/index.html" ] || exit 1
 mkdir -p "$PAGES/review"
 # Only the known prototype files; no private/generated project folders.
 for n in index.html app.js style.css; do cp "$SRC/review-prototype/$n" "$PAGES/review/$n"; done
 cp "$SRC/browser-tasks/index.html" "$PAGES/index.html"
-echo 'Tasks homepage staged; prototype review and code-review both preserved.'
+echo 'Tasks homepage staged; review prototype preserved.'

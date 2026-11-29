@@ -28,9 +28,6 @@ jobs:
       - name: Host naming and package checks
         run: |
           python3 -m unittest discover -s tools/release -p test_verify_apk.py
-          cd webxdc
-          node test/package.test.mjs
-          sh package.sh
       - name: Build debug-only host fixture (not a signed public release)
         run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

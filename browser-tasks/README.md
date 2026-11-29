@@ -36,10 +36,11 @@ paths, stale edits and phone-width layouts. It creates fictional tasks only.
 
 ## Publish
 
-The existing `publish review canvas` workflow stages the unchanged gh-pages site,
-then the existing review bundle and historical shared-list simulation, then only
-these browser assets under `tasks/`. It refuses preexisting changes outside those
-additive paths. Existing review and root pages stay at their current URLs.
+The `publish site` workflow stages the unchanged gh-pages site, then the
+historical shared-list simulation, then only these browser assets under
+`tasks/`. It refuses preexisting changes outside those additive paths. The
+review prototype stays at its current URL; the code-review canvas was removed
+with the web review canvas on 2026-11-29.
 Naming and any future sync transport require their own decisions.
 
 The project root /tindak/ serves the app directly, without a redirect. The renamed app uses fresh browser storage and a new backup format marker. Older browser/config state is not migrated, per the requested identity reset.

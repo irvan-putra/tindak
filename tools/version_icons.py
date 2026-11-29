@@ -19,7 +19,6 @@ Outputs match the com.vanipy family standard:
 - ic_launcher_round per density
 - adaptive foreground + themed monochrome (432px), numbers cut out of the strip
 - mipmap-anydpi-v26 XML and background colour
-- webxdc 256px icon
 """
 import hashlib, math, os, re, shutil, sys, tempfile
 import PIL

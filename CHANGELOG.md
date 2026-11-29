@@ -4,6 +4,17 @@ Per-version changes, newest first. "Phone-verified" means the behavior has
 run on a real phone; anything not marked that way is verified only by build,
 tests, code review or local harnesses. See README.md "What is verified".
 
+## Repository changes (not versioned releases)
+
+- **2026-11-29** - Removed **tindak for DeltaChat** (the webxdc shared-list
+  mini-app, `webxdc/`) and **tindak for web** (the hosted review-canvas page
+  source, `web/`) at the owner's request. Tag `archive/webxdc-web-final` is the
+  last commit that has them and the recovery path. The `/tindak/code-review/`
+  page is retired; the task homepage, the `/tindak/review/` prototype and the
+  shared-list simulation stay live. Tagged `.xdc` releases remain published
+  unchanged as historical artifacts. The sections below keep their historical
+  entries.
+
 ## tindak (Android app + home-screen widget)
 
 - **v0.5.25** - Group behavior (owner review 2026-11-29, choice C: date groups first, project label per row, collapsed groups remembered on the device; design only, no date, notification, pairing or data changes). Tapping a group header folds it to the header line with its full count and tapping again unfolds; the fold choice is remembered per feed mode on this device. Feed items may carry an optional `category` string, shown as a small label under the row in the app and the widget (rows without one show no label). The widget stays a flat, active-only list. Covered by FeedViewTest; not phone-verified.
@@ -32,7 +43,7 @@ tests, code review or local harnesses. See README.md "What is verified".
 - **v0.4-test and earlier** - Initial pairing, encrypted feed sync and widget
   layout; see git history.
 
-## tindak (webxdc shared list for DeltaChat)
+## tindak (webxdc shared list for DeltaChat) - historical, removed 2026-11-29
 
 - **v0.4.7** - Icon version badge correction. Separate app instance from
   0.4.6; existing instances and their edit histories are unchanged.
@@ -50,4 +61,5 @@ tests, code review or local harnesses. See README.md "What is verified".
 - `tools/encrypt_feed.mjs`: Node twin of the Python feed encryptor.
 - tindak review canvas: C4 views (context/container/component, dynamic and
   deployment), Diataxis labels, published through GitHub Pages Actions.
+  Removed 2026-11-29; see the repository-changes section above.
 - Removed the unused Turso storage adapter.
