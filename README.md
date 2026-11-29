@@ -23,7 +23,7 @@ tindak is not tied to one owner. To run it with your own Instinct:
 
 1. Install the latest APK from this repo's Releases and open the app.
 2. Tap "Create pairing key" and send the shown public key to your Instinct (the public key is not secret; the private key never leaves the phone).
-3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json)) and encrypts it to that public key:
+3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json); an item may carry an optional `"category"` string, which shows as a small project label under its row) and encrypts it to that public key:
 
    ```
    pip install cryptography

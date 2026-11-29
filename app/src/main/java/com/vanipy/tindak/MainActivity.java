@@ -74,6 +74,15 @@ public class MainActivity extends Activity {
             drawer.openDrawer(GravityCompat.START);
             return true;
         });
+        // tapping a group header folds or unfolds it (remembered on this device,
+        // per feed mode); items stay non-clickable
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            Object row = adapter.getItem(position);
+            if (row instanceof FeedView.Header) {
+                Prefs.toggleCollapsed(this, ((FeedView.Header) row).title);
+                reload();
+            }
+        });
         // same fallback where no item can be long-pressed: empty area, empty
         // state and the unpaired pane, plus a TalkBack action on each surface
         installMenuAccess(listView);
@@ -389,8 +398,9 @@ public class MainActivity extends Activity {
             try {
                 FeedParser.Feed feed = FeedParser.parse(json);
                 // the list hides finished rows; finished items stay in the cached feed.
-                // Feed section titles become group headers.
-                rows.addAll(FeedView.rows(feed, true));
+                // Feed section titles become group headers; collapsed groups keep
+                // only their header, and the choice is remembered per feed mode.
+                rows.addAll(FeedView.rows(feed, true, Prefs.collapsedGroups(this)));
             } catch (Exception ignored) { }
         }
         adapter.setRows(rows);
@@ -413,7 +423,7 @@ public class MainActivity extends Activity {
         @Override public int getCount() { return rows.size(); }
         @Override public Object getItem(int i) { return rows.get(i); }
         @Override public long getItemId(int i) { return i; }
-        @Override public boolean isEnabled(int i) { return false; }
+        @Override public boolean isEnabled(int i) { return rows.get(i) instanceof FeedView.Header; }
         @Override public int getViewTypeCount() { return 2; }
         @Override public int getItemViewType(int i) { return rows.get(i) instanceof FeedView.Header ? 1 : 0; }
         @Override public View getView(int i, View convert, ViewGroup parent) {
@@ -427,7 +437,7 @@ public class MainActivity extends Activity {
                 t.setLetterSpacing(0.08f);
                 t.setTypeface(null, android.graphics.Typeface.BOLD);
                 t.setTextColor(0xFF98A2B3);
-                t.setText(h.title + "  \u00b7  " + h.count);
+                t.setText((h.collapsed ? "\u25B8 " : "\u25BE ") + h.title + "  \u00b7  " + h.count);
                 return t;
             }
             View v = convert != null ? convert : inflater.inflate(R.layout.list_item, parent, false);
@@ -438,6 +448,9 @@ public class MainActivity extends Activity {
             TextView note = v.findViewById(R.id.item_note);
             if (item.note != null && !item.note.isEmpty()) { ReminderLinks.apply(note, item.note); note.setVisibility(View.VISIBLE); }
             else note.setVisibility(View.GONE);
+            TextView tag = v.findViewById(R.id.item_tag);
+            if (item.category != null && !item.category.isEmpty()) { tag.setText(item.category); tag.setVisibility(View.VISIBLE); }
+            else tag.setVisibility(View.GONE);
             return v;
         }
     }

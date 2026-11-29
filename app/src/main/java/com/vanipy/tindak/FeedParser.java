@@ -9,6 +9,8 @@ import org.json.JSONObject;
 public class FeedParser {
     public static class Item {
         public String id, title, note, status;
+        /** Optional project/type label shown beside the row; empty when the feed has none. */
+        public String category = "";
     }
     public static class Section {
         public String id, title;
@@ -37,6 +39,7 @@ public class FeedParser {
                 it.title = o.optString("title", "");
                 it.note = o.optString("note", "");
                 it.status = o.optString("status", "");
+                it.category = o.optString("category", "");
                 sec.items.add(it);
             }
             feed.sections.add(sec);

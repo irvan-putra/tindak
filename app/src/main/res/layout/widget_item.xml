@@ -6,4 +6,6 @@
         android:textColor="#F2F4F7" android:textSize="14sp" android:maxLines="2" android:ellipsize="end" />
     <TextView android:id="@+id/item_note" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textColor="#F59E0B" android:textSize="11sp" android:visibility="gone" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/item_tag" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#98A2B3" android:textSize="10sp" android:visibility="gone" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

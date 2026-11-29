@@ -71,10 +71,17 @@ public class WidgetService extends RemoteViewsService {
             } else {
                 v.setViewVisibility(R.id.item_note, View.GONE);
             }
-            // the whole row opens the app: root (covers padding) and both lines
+            if (item.category != null && !item.category.isEmpty()) {
+                v.setTextViewText(R.id.item_tag, item.category);
+                v.setViewVisibility(R.id.item_tag, View.VISIBLE);
+            } else {
+                v.setViewVisibility(R.id.item_tag, View.GONE);
+            }
+            // the whole row opens the app: root (covers padding) and every line
             v.setOnClickFillInIntent(R.id.item_row, new Intent());
             v.setOnClickFillInIntent(R.id.item_title, new Intent());
             v.setOnClickFillInIntent(R.id.item_note, new Intent());
+            v.setOnClickFillInIntent(R.id.item_tag, new Intent());
             return v;
     }
 }

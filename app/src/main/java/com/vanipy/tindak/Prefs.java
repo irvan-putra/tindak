@@ -88,6 +88,15 @@ public class Prefs {
         get(c).edit().putBoolean("demo_mode", demo).putLong("mode_epoch", modeEpoch(c) + 1).commit();
         return true;
     }
+    /** Titles of the groups the user collapsed on this device, per feed mode. */
+    public static java.util.Set<String> collapsedGroups(Context c) {
+        return new java.util.HashSet<>(get(c).getStringSet(k(c, "collapsed_groups"), new java.util.HashSet<String>()));
+    }
+    public static void toggleCollapsed(Context c, String title) {
+        java.util.Set<String> s = collapsedGroups(c);
+        if (!s.add(title)) s.remove(title);
+        get(c).edit().putStringSet(k(c, "collapsed_groups"), s).apply();
+    }
     public static boolean isPaired(Context c) { return get(c).getString("priv", null) != null; }
     public static void saveKeys(Context c, String priv, String pub) {
         get(c).edit().putString("priv", priv).putString("pub", pub).apply();

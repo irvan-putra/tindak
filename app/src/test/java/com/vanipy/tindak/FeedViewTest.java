@@ -46,6 +46,24 @@ public class FeedViewTest {
         for (FeedParser.Item it : items) assertFalse(FeedView.isFinished(it.status));
     }
 
+    @Test public void collapsedGroupKeepsHeaderAndHidesItems() throws Exception {
+        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), true, java.util.Collections.singleton("Today"));
+        assertEquals(1, rows.size());
+        FeedView.Header h = (FeedView.Header) rows.get(0);
+        assertEquals("Today", h.title);
+        assertEquals(2, h.count); // count still shows everything the fold hides
+        assertTrue(h.collapsed);
+    }
+
+    @Test public void categoryParsesAndDefaultsEmpty() throws Exception {
+        FeedParser.Feed feed = FeedParser.parse(JSON);
+        assertEquals("", feed.sections.get(0).items.get(0).category);
+        FeedParser.Feed tagged = FeedParser.parse(
+            "{\"generated_at\":\"g\",\"sections\":[{\"id\":\"a\",\"title\":\"Today\","
+            + "\"items\":[{\"id\":\"i1\",\"title\":\"Task\",\"status\":\"open\",\"category\":\"Work\"}]}]}");
+        assertEquals("Work", tagged.sections.get(0).items.get(0).category);
+    }
+
     @Test public void blankStatusIsActive() {
         assertFalse(FeedView.isFinished(""));
         assertFalse(FeedView.isFinished(null));

@@ -19,7 +19,10 @@ public final class FeedView {
     public static final class Header {
         public final String title;
         public final int count;
-        public Header(String title, int count) { this.title = title; this.count = count; }
+        public final boolean collapsed;
+        public Header(String title, int count, boolean collapsed) {
+            this.title = title; this.count = count; this.collapsed = collapsed;
+        }
     }
 
     public static boolean isFinished(String status) {
@@ -42,6 +45,14 @@ public final class FeedView {
 
     /** Header objects and FeedParser.Item objects, empty groups dropped. */
     public static List<Object> rows(FeedParser.Feed feed, boolean headers) {
+        return rows(feed, headers, java.util.Collections.<String>emptySet());
+    }
+
+    /**
+     * Same as above, but groups whose title is in collapsed contribute only
+     * their header (with the full count); their items are hidden, not deleted.
+     */
+    public static List<Object> rows(FeedParser.Feed feed, boolean headers, Set<String> collapsed) {
         List<Object> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (FeedParser.Section sec : feed.sections) {
@@ -52,7 +63,11 @@ public final class FeedView {
                 keep.add(it);
             }
             if (keep.isEmpty()) continue;
-            if (headers && sec.title != null && !sec.title.trim().isEmpty()) out.add(new Header(sec.title.trim(), keep.size()));
+            if (headers && sec.title != null && !sec.title.trim().isEmpty()) {
+                String title = sec.title.trim();
+                out.add(new Header(title, keep.size(), collapsed.contains(title)));
+                if (collapsed.contains(title)) continue;
+            }
             out.addAll(keep);
         }
         return out;

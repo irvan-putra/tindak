@@ -13,7 +13,7 @@
    "id": "todos",
    "title": "Todos",
    "items": [
-    { "id": "t1", "title": "Example task one", "note": "", "status": "pending" },
+    { "id": "t1", "title": "Example task one", "note": "", "status": "pending", "category": "Example project" },
     { "id": "t2", "title": "Example task two", "note": "", "status": "in_progress" }
    ]
   }
