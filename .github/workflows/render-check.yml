@@ -25,17 +25,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # Chaquopy 17 builds against CPython 3.10 (see release.yml)
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.10'
       - name: Run render tests (Robolectric native graphics)
-        run: ./gradlew testDebugUnitTest --no-daemon --tests 'com.vanipy.tindak.bot.BotActivityRenderTest' --tests 'com.vanipy.tindak.bot.PublishDialogRenderTest'
+        run: ./gradlew testDebugUnitTest --no-daemon --tests 'com.vanipy.tindak.MainActivityRenderTest' --tests 'com.vanipy.tindak.MainActivityProgressRenderTest' --tests 'com.vanipy.tindak.WidgetCompactTest'
       - name: Collect renders (hard-fail when an expected render is absent)
         run: |
           set -euo pipefail
           mkdir -p renders
-          for f in /tmp/tindak-bot-compact.png /tmp/tindak-bot-setup-expanded.png /tmp/tindak-bot-logs-expanded.png; do
+          for f in /tmp/integ-main.png /tmp/integ-main-synced.png /tmp/integ-main-failed.png /tmp/integ-main-legacy.png /tmp/integ-widget-listonly.png /tmp/integ-widget-listonly-narrow.png /tmp/tindak-compact-row.png /tmp/tindak-onecell-counter.png; do
             if [ ! -f "$f" ]; then
               echo "EXPECTED RENDER MISSING: $f - the test did not produce it; failing"
               exit 1

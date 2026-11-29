@@ -59,15 +59,16 @@ def verify(aapt, apksigner, candidate, reference, version, code):
     text = checked_run('badging_command', aapt, 'dump', 'badging', str(candidate))
     require(re.search(r"^package: name='com.vanipy.tindak' versionCode='" + re.escape(code) + r"' versionName='" + re.escape(version) + r"'", text, re.M), 'identity')
     require("application-label:'tindak'" in text, 'label')
-    require("native-code: 'arm64-v8a'" in text, 'badging_abi')
+    # The bot runtime (and with it every native library) was removed in 0.5.24:
+    # the APK must now contain no native code at all.
+    require("native-code:" not in text, 'badging_abi')
     manifest = checked_run('manifest_command', aapt, 'dump', 'xmltree', str(candidate), 'AndroidManifest.xml')
     require(not re.search(r'android:(debuggable|testOnly).*0xffffffff', manifest), 'debug_or_test_flag')
     require('sharedUserId' not in manifest, 'shared_uid')
     try:
         with zipfile.ZipFile(candidate) as z:
             abis = {n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
-            require(abis == {'arm64-v8a'}, 'native_abi')
-            require('lib/arm64-v8a/librpcsrv.so' in z.namelist(), 'rpc_binary_missing')
+            require(not abis, 'native_abi')
             forbidden = re.compile(rb'https?://files\.instinct\.com/[A-Za-z0-9_-]{4,}', re.I)
             for entry in z.infolist():
                 if not entry.is_dir():

@@ -32,7 +32,7 @@ jobs:
     # patuh pre-publish source gate: package, version format, label,
     # permission/license drift, family icon geometry. Runs on the tree being
     # released (pre-stamp state, which must itself stay clean).
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@3d9be2e1d971e3f9e3f748a2fb04931951e9f974
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ee313ae243f294a398d51dc4425193d2109b6003
     with:
       app: tindak
       published: false
@@ -49,12 +49,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # Chaquopy 17 builds against CPython 3.10 (its buildPython); ubuntu-latest
-      # ships 3.12+, so the build host needs 3.10 provided explicitly.
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.10'
-
       - name: Prepare version-badge generator
         run: |
           echo 'd1c3ff99f1e1ce1827a33efd4dad81f40babda06bff9e43bd7591c86662a287b  tools/assets/fonts/DejaVuSans-Bold.ttf' | sha256sum --check
@@ -186,7 +180,7 @@ jobs:
     # the stamped candidate version) before anything is published. This is the
     # preventive boundary.
     needs: build
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@3d9be2e1d971e3f9e3f748a2fb04931951e9f974
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ee313ae243f294a398d51dc4425193d2109b6003
     with:
       app: tindak
       published: false
@@ -220,7 +214,7 @@ jobs:
     # post-publish: verifies the live release (tag, APK name, checksum,
     # gallery card, downloaded sha256, packaged icon). Detects, cannot undo.
     needs: publish
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@3d9be2e1d971e3f9e3f748a2fb04931951e9f974
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ee313ae243f294a398d51dc4425193d2109b6003
     with:
       app: tindak
       published: true
