@@ -1,48 +1,49 @@
-# tools/release - checked review-canvas publication
+# tools/release - checked site publication and release verification
 
-Small scripts that make publishing the tindak review canvas to GitHub
-Pages repeatable and safe. They encode the two lessons from manual
-publication mistakes:
+Small scripts that make publishing the tindak site to GitHub Pages
+repeatable and safe. They encode the two lessons from manual publication
+mistakes:
 
 1. **Check the repository before pushing.** Publishing from a checkout
    whose `origin` is a local review clone instead of GitHub must fail
    before anything is committed.
-2. **Pushed is not live.** A push to `gh-pages` only starts a Pages
-   deployment; the old page is served until it finishes. Always confirm
-   what the public URL actually serves.
+2. **Pushed is not live.** A push only starts a Pages deployment; the old
+   page is served until it finishes. Always confirm what the public URL
+   actually serves.
+
+History: the review-canvas staging and live-verify scripts (`stage_pages.sh`,
+`verify_live.sh` and their offline tests in `test_release_scripts.sh`) were
+removed together with the review canvas itself on 2026-11-29; tag
+`archive/webxdc-web-final` is the last commit that has them.
 
 Normally you do not run these by hand: `.github/workflows/review-pages.yml`
-builds, stages, publishes and live-verifies on every push to `main` that
-touches `web/review/`. The workflow is split in two for security: the
-`build` job (contents: read only) runs dependency install with
-`npm ci --ignore-scripts` (locked to `package-lock.json`) and esbuild, so
-no dependency lifecycle script ever runs in a privileged job; the `deploy`
-job (pages: write + id-token: write) only deploys the uploaded artifact
-and verifies the live bytes. The scripts stay usable standalone for a
-manual publish or for testing.
+stages and publishes on every push to `main` that touches the browser task
+app, the review prototype or the shared-list simulation. The workflow is
+split in two for security: the `build` job (contents: read only) stages the
+site, and the `deploy` job (pages: write + id-token: write) only deploys the
+uploaded artifact. The scripts stay usable standalone for a manual publish.
 
-## stage_pages.sh DIST_DIR PAGES_CHECKOUT
+## stage-demo-pages.sh SOURCE_DIR PAGES_CHECKOUT
 
-Replaces `PAGES_CHECKOUT/review/` with the built bundle in `DIST_DIR`
-(from `web/review/build.sh`), then refuses to proceed unless:
+Stages `demos-shared-list-simulation/` under `shared-list-simulation/` in a
+gh-pages checkout, refusing an unexpected origin, a wrong branch, or any
+change outside the approved additive paths.
 
-- the checkout's `origin` is the tindak GitHub repository (a local path
-  or any other remote is rejected), and
-- the pending changes touch only `review/` - the demo page at the branch
-  root, `photos/`, and everything else on gh-pages must be untouched.
+## stage-task-pages.sh SOURCE_DIR PAGES_CHECKOUT
 
-## verify_live.sh PAGE_URL DIST_DIR [TIMEOUT_SECONDS]
+Stages only the browser task app's site assets (`index.html`, `style.css`,
+`app.mjs`, `model.mjs`) under `tasks/`. Tests, screenshots and backups are
+deliberately not copied.
 
-Polls `PAGE_URL` until its `index.html` is byte-identical to the build (which also proves the exact fingerprinted `app.<hash>.js` / `app.<hash>.css` references), and the fetched assets are byte-identical too. An HTTP 200 alone is never enough. Exits non-zero on timeout, so a failed job means "pushed but not live", never silent success.
+## stage-homepage.sh SOURCE_DIR PAGES_CHECKOUT
 
-## Tests
+Copies the review prototype (`review-prototype/`) under `review/` and makes
+the browser task app the site homepage at the root `index.html`.
 
-`tools/release/test_release_scripts.sh` exercises both scripts offline:
-staging into a local-origin or same-named-fork checkout is rejected, a
-wrong branch or a pre-dirty tree is rejected, changes outside `review/`
-are rejected, a clean stage is accepted and stale files inside `review/`
-are replaced, and `verify_live.sh` passes only for the exact index + asset bytes, fails on
-an index that merely mentions the new asset names, times out on an old page,
+## verify_apk.py, test_verify_apk.py and fixtures/
+
+Android release-candidate verification (package ID, version, label, icon),
+run by `family-name-check.yml`.
 
 None of these scripts use or store credentials, tokens or secrets.
 Publishing uses the workflow's own `GITHUB_TOKEN`; a manual run uses the

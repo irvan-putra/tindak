@@ -1,17 +1,17 @@
 # tindak
 
-Personal reminder/todo tooling: **tindak for Android** (Android app + home-screen widget, `app/`), **tindak for DeltaChat** (webxdc shared-list mini-app for DeltaChat, `webxdc/`), and **tindak for web** (hosted review-canvas page source, `web/`).
+Personal reminder/todo tooling: **tindak for Android** (Android app + home-screen widget, `app/`).
+
+**tindak for DeltaChat** (the webxdc shared-list mini-app, `webxdc/`) and **tindak for web** (the hosted review-canvas page source, `web/`) were removed on 2026-11-29. Tag `archive/webxdc-web-final` marks the last commit that still has them; the tagged `.xdc` releases stay published as historical artifacts. See "DeltaChat mini-app and web review canvas removed, 29 November 2026" below.
 
 
 ## Browser-local task page
 
-The task page at `https://vanipy.com/tindak/tasks/` is separate from the review
-canvas under `/review/`. The distinct source-review canvas is preserved under
-`/code-review/`, and the homepage opens the task page. It supports personal browser-local lists, task edits,
+The task page at `https://vanipy.com/tindak/tasks/` is the browser-local task app,
+and the homepage opens it. It supports personal browser-local lists, task edits,
 completion, archive/restore, separate fictional Demo tasks and JSON backup/import.
 No account or phone sync is connected; dates do not send alerts. Keep unencrypted
-backups private. Existing Android and DeltaChat clients and review pages are
-unchanged. Source and test details: [browser-tasks](browser-tasks/README.md).
+backups private. Source and test details: [browser-tasks](browser-tasks/README.md).
 
 ## tindak - Android widget
 
@@ -41,8 +41,6 @@ Anyone with the page link can fetch it, but the content is ciphertext only the p
 Active test builds, published on this repository's Releases page. Per-version changes are in [CHANGELOG.md](CHANGELOG.md).
 
 - **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch. **v0.5.24** removed the menu's review-canvas prototype, history view and embedded DeltaChat bot (with its native runtime and permissions); pairing key, feed address and cached list survive the update.
-- **tindak for DeltaChat**: historical release **v0.4.7** (current Tindak 0.4.10 package built and tested locally, not yet distributed) (`.xdc` attachment for DeltaChat).
-- **tindak for web**: review canvas published through GitHub Pages Actions.
 - Branch `unfinished/log-access-v3` holds a partial, unfinished step in the wider log-access work: selectable bot-log text, nested scrolling that preserves vertical drags, and opening at the newest lines. It has been compiled but not run on a device, and is not part of any release - see `UNFINISHED-log-access-v3.md` on that branch.
 
 ## Android identity and fresh setup
@@ -66,7 +64,6 @@ Released code and phone-proven behavior are not the same thing; this section rec
 - On-device witness for bot observations (v0.5.3, removed with the bot in v0.5.24): was off by default; never exercised in a real group.
 - In-app update check/install: not yet confirmed end-to-end on a phone.
 - `tools/dc_relay` reply ledger: covered by unit tests; not yet proven against a live DeltaChat account.
-- tindak: local test harnesses and render checks only; not tested on a phone.
 
 ## How it works
 
@@ -89,8 +86,6 @@ Building without it works fine - the release APKs are unconfigured public builds
 ## Layout
 
 - `app/` - the Android app (plain Java, minSdk 26). `SyncEngine` fetches the feed, `Crypto` decrypts it, `FeedParser` parses it, `WidgetProvider`/`WidgetService` render the home-screen widget.
-- `webxdc/` - tindak, the webxdc shared-list mini-app for DeltaChat groups (`package.sh` builds the `.xdc`).
-- `web/` - authored source of the review-canvas page (React + TypeScript), published through GitHub Pages.
 - `tools/encrypt_feed.py` - the publisher side: encrypts a feed JSON to the phone's public key and stamps the generation time. `tools/encrypt_feed.mjs` is the Node twin.
 - `tools/dc_relay/` - durable reply ledger library for bots (duplicate-safe replies across crashes and restarts), with tests.
 - `tools/feed-consistency/` - generic consistency checks comparing a published projection against its source list.
@@ -134,7 +129,7 @@ The debug APK lands in `app/build/outputs/apk/debug/` and is debug-signed. Publi
 
 ## Family naming and compatibility
 
-Current identity across Android, webxdc and web is **tindak**. Android uses `com.vanipy.tindak`, a separate install from historical `com.vanipy.intodo`, with fresh configuration and pairing. Browser and miniapp keys are fresh Tindak keys as requested, unused old state is not migrated. Old tagged releases retain their original bytes and filenames. Current downloads use `tindak-v<version>`. Existing bot accounts are not recreated or restarted by a source rename; no real-chat miniapp instance is replaced automatically.
+The Android identity is **tindak**: `com.vanipy.tindak`, a separate install from historical `com.vanipy.intodo`, with fresh configuration and pairing. Old tagged releases retain their original bytes and filenames. Current downloads use `tindak-v<version>`.
 
 ## Historical Android 0.5.16 rename update (superseded)
 
@@ -156,6 +151,19 @@ an existing bot account or publish/send a miniapp into a real chat. Reminder con
 and the existing encrypted feed are not deleted or reset. Do not uninstall the old
 app until you have finished any setup you still need. Browser tasks remain local,
 without Android task sync or timed alerts.
+
+## DeltaChat mini-app and web review canvas removed, 29 November 2026
+
+At the owner's request, **tindak for DeltaChat** (the webxdc shared-list
+mini-app, `webxdc/`) and **tindak for web** (the hosted review-canvas page
+source, `web/`) are removed from this repository. Tag `archive/webxdc-web-final`
+marks the last commit that still contains them and is the recovery path. The
+source-review canvas at `/tindak/code-review/` is retired with them; the task
+homepage at `/tindak/`, the review prototype at `/tindak/review/` and the
+historical shared-list simulation at `/tindak/shared-list-simulation/` stay
+live and unchanged. Tagged `.xdc` releases remain published as historical
+artifacts; they do not update to anything new. The Android app, its releases,
+the feed tooling and the browser task app are not affected.
 
 ---
 
