@@ -128,7 +128,7 @@ jobs:
       - name: Fetch public signing reference
         run: |
           curl --fail --location --proto '=https' --proto-redir '=https' \
-            https://github.com/irvan-putra/tindak/releases/download/v0.5.15/intodo-v0.5.15.apk \
+            https://github.com/irvan-putra/tindak/releases/download/v0.5.26/tindak-v0.5.26.apk \
             --output "$RUNNER_TEMP/reference.apk"
 
       - name: Decode keystore, sign (passwords via env, never argv), verify, always clean up
