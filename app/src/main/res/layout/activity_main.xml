@@ -3,7 +3,7 @@
     android:id="@+id/drawerLayout" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="#101828">
 
-    <!-- Resting view: the list is the whole screen. Transient update UI sits below it. -->
+    <!-- Resting view: the list is the whole screen. Transient sync progress sits below it. -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical">
 
@@ -54,12 +54,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- transient update UI: hidden unless an update is available or downloading -->
-        <TextView android:id="@+id/updateLine" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textColor="#F59E0B" android:textSize="12sp" android:padding="8dp" android:visibility="gone" />
-        <ProgressBar android:id="@+id/updateProgress" style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100"
-            android:visibility="gone" />
+        <!-- transient sync progress: hidden unless a sync is running -->
         <ProgressBar android:id="@+id/syncProgress" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:max="100" android:visibility="gone" />

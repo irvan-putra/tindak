@@ -9,6 +9,8 @@ import org.json.JSONObject;
 public class FeedParser {
     public static class Item {
         public String id, title, note, status;
+        /** Optional ISO date/datetime; rendered as the row's date line, empty when the feed has none. */
+        public String when = "";
         /** Optional project/type label shown beside the row; empty when the feed has none. */
         public String category = "";
     }
@@ -40,6 +42,7 @@ public class FeedParser {
                 it.note = o.optString("note", "");
                 it.status = o.optString("status", "");
                 it.category = o.optString("category", "");
+                it.when = o.optString("when", "");
                 sec.items.add(it);
             }
             feed.sections.add(sec);

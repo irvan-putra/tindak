@@ -65,6 +65,13 @@ public class WidgetService extends RemoteViewsService {
             RemoteViews v = new RemoteViews(context.getPackageName(), compact ? R.layout.widget_item_compact : R.layout.widget_item);
             String suffix = "in_progress".equals(item.status) ? "  (in progress)" : "";
             v.setTextViewText(R.id.item_title, (Prefs.isDemo(context) ? "DEMO: " : "") + item.title + suffix);
+            String whenText = WhenText.format(item.when);
+            if (!whenText.isEmpty()) {
+                v.setTextViewText(R.id.item_when, whenText);
+                v.setViewVisibility(R.id.item_when, View.VISIBLE);
+            } else {
+                v.setViewVisibility(R.id.item_when, View.GONE);
+            }
             if (item.note != null && !item.note.isEmpty()) {
                 v.setTextViewText(R.id.item_note, item.note);
                 v.setViewVisibility(R.id.item_note, View.VISIBLE);
@@ -80,6 +87,7 @@ public class WidgetService extends RemoteViewsService {
             // the whole row opens the app: root (covers padding) and every line
             v.setOnClickFillInIntent(R.id.item_row, new Intent());
             v.setOnClickFillInIntent(R.id.item_title, new Intent());
+            v.setOnClickFillInIntent(R.id.item_when, new Intent());
             v.setOnClickFillInIntent(R.id.item_note, new Intent());
             v.setOnClickFillInIntent(R.id.item_tag, new Intent());
             return v;
