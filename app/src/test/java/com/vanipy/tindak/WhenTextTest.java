@@ -2,8 +2,13 @@ package com.vanipy.tindak;
 
 import static org.junit.Assert.assertEquals;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /** The "when" feed field: every dated row shows its date line, parsed defensively. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 32)
 public class WhenTextTest {
     @Test public void dateOnlyShowsWeekdayAndDate() {
         assertEquals("Mon Jan 12", WhenText.format("2026-01-12"));
