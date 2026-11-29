@@ -94,11 +94,11 @@ def write_densities(img, res_dir, name="ic_launcher.png"):
         img.resize((px, px), Image.LANCZOS).save(os.path.join(out, name), optimize=True)
 
 
-# Family palette (shared with intodo/kokok): dark navy face, darker strip.
+# Family palette: dark navy face, darker strip.
 TINDAK_BG = (16, 24, 40, 255)       # #101828
 TINDAK_STRIP = (8, 12, 22, 255)     # #080C16
 TINDAK_TEXT = (245, 248, 252, 255)
-TINDAK_ACCENT = (245, 158, 11, 255) # family amber, carried over from intodo
+TINDAK_ACCENT = (245, 158, 11, 255) # family amber
 
 
 def tindak_art():

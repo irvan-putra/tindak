@@ -10,7 +10,7 @@ Get the APK from [Releases](https://github.com/irvan-putra/tindak/releases). Onl
 - **Already using `com.vanipy.tindak`:** install the APK over the existing app. A same-package, same-signer update keeps its pairing key, feed address and cached list. Do not uninstall or clear app data to update.
 - **Updates are manual.** The app has no in-app updater and does not download or install APKs.
 
-Current Android package: `com.vanipy.tindak`, requiring Android 8.0 or later. The older `com.vanipy.intodo` and `com.instinct.widget` apps are separate installations; their configuration is not automatically migrated.
+Requires Android 8.0 or later.
 
 ## Pair with your Instinct
 
@@ -58,12 +58,10 @@ Anyone with the page link can fetch the ciphertext. Only the paired private key 
 
 [Browser-local tasks](https://vanipy.com/tindak/tasks/) lets you edit lists in that browser. It does **not** sync with Android or your Instinct feed, and its dates do not send alerts. Browser storage and JSON backups are unencrypted; keep private backups private. See [its own guide](browser-tasks/README.md).
 
-## Development and history
+## Development
 
 - [`app/`](app/): Java Android app and widget. Build with JDK 17, Android SDK 34 and `./gradlew assembleDebug`; run unit tests with `./gradlew testDebugUnitTest`.
 - [`CHANGELOG.md`](CHANGELOG.md): version-by-version changes.
 - [`docs/`](docs/) and [`tools/`](tools/): research, publisher scripts and developer checks. Some tools concern retired experiments, not current app features.
-- **Removed:** the embedded DeltaChat bot, in-app history/review canvas, `webxdc/` mini-app and `web/` review-canvas source. The `archive/webxdc-web-final` git tag preserves the last two source directories. Old release assets, including `.xdc` files, are no longer published.
-- [Archived README](docs/readme-before-cleanup-2026-11-29.md): earlier setup notes, experiments and verification history. Historical claims there do not describe the current release.
 
 Built with AI assistance. Not everything has been reviewed by the repository owner.
