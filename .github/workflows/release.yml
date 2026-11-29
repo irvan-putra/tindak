@@ -164,7 +164,7 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/reference.apk"' EXIT
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           python3 tools/release/verify_apk.py "$BT/aapt" "$BT/apksigner" \
-            "tindak-v$IN_NAME.apk" "$RUNNER_TEMP/reference.apk" "$IN_NAME" "$IN_CODE" > SHA256SUMS
+            "tindak-v$IN_NAME.apk" "$RUNNER_TEMP/reference.apk" "$IN_NAME" "$IN_CODE" | tee "$RUNNER_TEMP/verify-apk.txt"  # logged only, not a release asset
 
       - name: Upload candidate APK for the byte check
         uses: actions/upload-artifact@v4
@@ -172,7 +172,6 @@ jobs:
           name: candidate-apk
           path: |
             tindak-v${{ inputs.version_name }}.apk
-            SHA256SUMS
           retention-days: 1
 
   candidate-bytes:
@@ -205,7 +204,7 @@ jobs:
           STAMP_SHA: ${{ needs.build.outputs.stamp_sha }}
         run: |
           set -euo pipefail
-          gh release create "v$IN_NAME" "dist/tindak-v$IN_NAME.apk" dist/SHA256SUMS \
+          gh release create "v$IN_NAME" "dist/tindak-v$IN_NAME.apk" \
             --target "$STAMP_SHA" \
             --title "tindak v$IN_NAME" \
             --notes-file "docs/releases/$IN_NAME.md"
