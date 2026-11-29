@@ -1,169 +1,69 @@
 # tindak
 
-Personal reminder/todo tooling: **tindak for Android** (Android app + home-screen widget, `app/`).
+An Android app and home-screen widget that show the reminders and todos your Instinct publishes for you. The real list is encrypted for your paired phone. A built-in fictional demo works offline without setup.
 
-**tindak for DeltaChat** (the webxdc shared-list mini-app, `webxdc/`) and **tindak for web** (the hosted review-canvas page source, `web/`) were removed on 2026-11-29. Tag `archive/webxdc-web-final` marks the last commit that still has them; the tagged `.xdc` releases stay published as historical artifacts. See "DeltaChat mini-app and web review canvas removed, 29 November 2026" below.
+## Install or update
 
+Get the APK from [Releases](https://github.com/irvan-putra/tindak/releases). Only the current release is kept; older git tags remain as source history.
 
-## Browser-local task page
+- **First install:** open the app and follow the pairing steps below.
+- **Already using `com.vanipy.tindak`:** install the APK over the existing app. A same-package, same-signer update keeps its pairing key, feed address and cached list. Do not uninstall or clear app data to update.
+- **Updates are manual.** The app has no in-app updater and does not download or install APKs.
 
-The task page at `https://vanipy.com/tindak/tasks/` is the browser-local task app,
-and the homepage opens it. It supports personal browser-local lists, task edits,
-completion, archive/restore, separate fictional Demo tasks and JSON backup/import.
-No account or phone sync is connected; dates do not send alerts. Keep unencrypted
-backups private. Source and test details: [browser-tasks](browser-tasks/README.md).
+Current Android package: `com.vanipy.tindak`, requiring Android 8.0 or later. The older `com.vanipy.intodo` and `com.instinct.widget` apps are separate installations; their configuration is not automatically migrated.
 
-## tindak - Android widget
+## Pair with your Instinct
 
-A home-screen widget and companion app that shows my Instinct reminders and todos on my phone. The list syncs through an encrypted page that only the paired phone can read.
+1. Open the app and create a pairing key if it is not already paired. Send **only the displayed public key** to your Instinct. The private key stays on the phone.
+2. Your Instinct prepares your list, encrypts it for that public key and gives you an encrypted feed page address.
+3. In the app menu, choose **Set up real feed**, enter the address and tap **Sync now**. Feed addresses must be hosted on `files.instinct.com`.
+4. Add the Tindak widget to your home screen if you want it there too.
 
-## Use tindak with your own Instinct (for friends)
+Do not choose **Re-pair this phone** for a routine update or sync. Replacing the key requires a newly encrypted feed before that phone can read the list again.
 
-tindak is not tied to one owner. To run it with your own Instinct:
+## Daily use
 
-1. Install the latest APK from this repo's Releases and open the app.
-2. Tap "Create pairing key" and send the shown public key to your Instinct (the public key is not secret; the private key never leaves the phone).
-3. Your Instinct writes your reminders and todos as feed JSON (shape: [`tools/feed.example.json`](tools/feed.example.json); an item may carry an optional `"category"` string, which shows as a small project label under its row, and an optional `"when"` string - an ISO date like `2026-01-12` or a datetime with offset like `2026-01-12T09:00:00+07:00` - which shows as the row's date line, so an upcoming row always carries its date) and encrypts it to that public key:
+- **Sync now** fetches the latest published list. Background sync is scheduled roughly every 30 minutes, but Android may delay it. The widget also has a refresh button.
+- The app shows the groups supplied by the feed, such as Today and Upcoming. Tap a group header to fold or unfold it; this choice is remembered on the device. The widget stays flat.
+- A row shows a date/time when its feed item has `when`, and a project label when it has `category`. Missing fields produce no invented date or label.
+- **Demo** shows bundled fictional items, separate from the real list.
 
-   ```
-   pip install cryptography
-   python3 tools/encrypt_feed.py PUBKEY_B64URL < feed.json
-   ```
+The Android app mirrors the published feed. It is not a two-way task editor or an alarm scheduler. An offline cached list is not proof that a reminder notification fired.
 
-   `tools/encrypt_feed.mjs` is the Node twin. The script stamps a fresh UTC generation time on every run; the phone rejects a feed that is not strictly newer.
-4. Your Instinct publishes the script's output on a link-public page as `IFW1.<output>` and hands you the page address. The in-app setup accepts feed pages hosted on `files.instinct.com` (every Instinct can publish its own File pages there).
-5. In the app menu choose "Set up real feed", paste the page address, then tap "Sync now".
+## For the Instinct publishing the feed
 
-Anyone with the page link can fetch it, but the content is ciphertext only the paired phone can read.
+Use [`tools/encrypt_feed.py`](tools/encrypt_feed.py). The [example JSON](tools/feed.example.json) shows the feed shape.
 
-## Status
-
-Active test builds, published on this repository's Releases page. Per-version changes are in [CHANGELOG.md](CHANGELOG.md).
-
-- **tindak for Android**: signed **v0.5.20** uses `com.vanipy.tindak`, a separate install from previous `com.vanipy.intodo`. See Releases for the actual APK and checksum. Public builds are unconfigured; generate a new on-device pairing key before requesting a feed switch. **v0.5.24** removed the menu's review-canvas prototype, history view and embedded DeltaChat bot (with its native runtime and permissions); pairing key, feed address and cached list survive the update. **v0.5.26** removed the in-app updater and its install-packages permission (self-update cancelled; updates are manual downloads from Releases) and adds the row date line from an item's optional `when` field.
-- Branch `unfinished/log-access-v3` holds a partial, unfinished step in the wider log-access work: selectable bot-log text, nested scrolling that preserves vertical drags, and opening at the newest lines. It has been compiled but not run on a device, and is not part of any release - see `UNFINISHED-log-access-v3.md` on that branch.
-
-## Android identity and fresh setup
-
-Current source uses `com.vanipy.tindak` for the application ID, namespace and Android source packages. It is a separate install from previous `com.vanipy.intodo` and older `com.instinct.widget` builds. No export/import bridge or automatic configuration migration is included. A new installation creates a new private key on device. The existing encrypted feed remains paired to the old client until the new public key is supplied and switching is confirmed. Old app data, widgets and feed are not deleted or reset by publishing this release.
-
-A first installation starts empty. If `com.vanipy.tindak` is already installed (including the earlier side-by-side candidate), a same-signer update keeps that installation's existing data; it does not reset it. Do not clear data or uninstall as part of setup. Create a pairing key only if the app is unpaired, share only its public key with your feed publisher, enter the resulting encrypted feed address and sync.
-
-Historical release filename aliases remain. There is no in-app updater (removed in v0.5.26 with its install-packages permission): updating is a manual download from Releases, and Android keeps the app's data on a same-signer, same-package update.
-
-## What is verified
-
-Released code and phone-proven behavior are not the same thing; this section records which is which. "Phone-verified" means the behavior has run on a real phone.
-
-- Feed sync, HTTPS fetch and on-device decryption: phone-verified since v0.3-test.
-- App and widget list view: phone-verified.
-- Background sync (30-minute WorkManager schedule, since v0.5.0): one scheduled-interval test passed on a phone; long-term reliability unverified.
-- Sync footer showing last sync and last list change (v0.5.1): phone-verified.
-- Download/list-sync progress and resume (v0.5.4): covered by automated tests; not separately phone-verified.
-- Embedded DeltaChat bot runtime (removed in v0.5.24): basic operation was phone-verified with its own bot account.
-- On-device witness for bot observations (v0.5.3, removed with the bot in v0.5.24): was off by default; never exercised in a real group.
-- `tools/dc_relay` reply ledger: covered by unit tests; not yet proven against a live DeltaChat account.
-
-## How it works
-
-- The app pairs once: it creates an EC P-256 key pair on the phone and shows the public key. The private key never leaves the phone.
-- A feed producer publishes the current reminders and todos to a link-public page, encrypted to that public key (ECDH + HKDF-SHA256 + AES-256-GCM, see `tools/encrypt_feed.py`). Anyone with the link can fetch the page, but the content is ciphertext.
-- The app loads the page in a hidden WebView, pulls the encrypted payload out of the page bundle, decrypts it on-device, and displays it in the app and the home-screen widget.
-- Every publish is stamped with a fresh UTC generation time; the phone rejects a feed that is not strictly newer (replay/stale protection).
-- Sync runs on a 30-minute background schedule (WorkManager) and on demand: tap Sync in the app or the refresh button on the widget.
-
-## Configuration
-
-The personal feed URL is **not in this repository**. The app can read it at build time from `local.properties` (gitignored):
-
-```
-FEED_URL=https://your-own-encrypted-feed-page
+```sh
+pip install cryptography
+python3 tools/encrypt_feed.py PUBKEY_B64URL < feed.json
 ```
 
-Building without it works fine - the release APKs are unconfigured public builds of this source and let you enter a feed address in the app after install. A configured build differs only by the endpoint setting.
+Publish `IFW1.<script output>` on the feed page, then give the paired user that page's address. [`tools/encrypt_feed.mjs`](tools/encrypt_feed.mjs) is the Node equivalent.
 
-## Layout
+- `when` is optional: an ISO date (`2026-01-12`) or an offset datetime (`2026-01-12T09:00:00+07:00`). It supplies the visible date line; a date buried in `note` does not.
+- `category` is an optional string for an existing project or type label. Leave it out when no label is known.
+- **Every changed publication needs a strictly newer `generated_at`.** The Python script stamps a fresh UTC generation time when run. The Node script encrypts the input as-is, so its caller must update `generated_at` first. Reusing a cached timestamp makes the phone keep its previous list, even if the new encrypted payload contains different fields. Publish runs at least a second apart.
 
-- `app/` - the Android app (plain Java, minSdk 26). `SyncEngine` fetches the feed, `Crypto` decrypts it, `FeedParser` parses it, `WidgetProvider`/`WidgetService` render the home-screen widget.
-- `tools/encrypt_feed.py` - the publisher side: encrypts a feed JSON to the phone's public key and stamps the generation time. `tools/encrypt_feed.mjs` is the Node twin.
-- `tools/dc_relay/` - durable reply ledger library for bots (duplicate-safe replies across crashes and restarts), with tests.
-- `tools/feed-consistency/` - generic consistency checks comparing a published projection against its source list.
+Anyone with the page link can fetch the ciphertext. Only the paired private key can decrypt it. Keep plaintext feed files and private keys out of this repository.
 
-## Build
+## Privacy and limits
 
-Requires JDK 17, Android SDK (platform 34), and Gradle 8.5.
+- The private pairing key stays on the phone. Feed sync fetches the encrypted page; it does not upload the phone's list.
+- The page's existence and update cadence are visible to anyone with its link.
+- Background sync is best effort. Public source and automated tests are not a security guarantee or proof of long-term phone reliability.
+- Uninstalling or clearing data can lose the pairing key and cached list.
 
-```
-gradle assembleDebug
-```
+## Browser task page, separate from Android
 
-The debug APK lands in `app/build/outputs/apk/debug/` and is debug-signed. Public, unconfigured release APKs are attached to each GitHub release; they are signed with the project keystore (same signer across releases), so an update with the same package ID keeps that installation's data (pairing key and cached list). The package-ID change to `com.vanipy.tindak` is a separate install from the older ID, not an in-place upgrade.
+[Browser-local tasks](https://vanipy.com/tindak/tasks/) lets you edit lists in that browser. It does **not** sync with Android or your Instinct feed, and its dates do not send alerts. Browser storage and JSON backups are unencrypted; keep private backups private. See [its own guide](browser-tasks/README.md).
 
-## Known limits
+## Development and history
 
-- Test build; not Play-store hardened. No ProGuard.
-- Background sync runs at roughly 30-minute intervals set by WorkManager; Android may delay or skip runs. Manual sync is still available in the app and on the widget.
-- If a feed cannot be parsed at all, the freshness check cannot prove staleness (tracked for a future fix).
-- The link-public feed page is ciphertext, but its existence and update cadence are visible to anyone who has the link.
-- Public source aids inspection; it is not by itself a security guarantee. See "What is verified" for which behaviors have actually run on a phone.
+- [`app/`](app/): Java Android app and widget. Build with JDK 17, Android SDK 34 and `./gradlew assembleDebug`; run unit tests with `./gradlew testDebugUnitTest`.
+- [`CHANGELOG.md`](CHANGELOG.md): version-by-version changes.
+- [`docs/`](docs/) and [`tools/`](tools/): research, publisher scripts and developer checks. Some tools concern retired experiments, not current app features.
+- **Removed:** the embedded DeltaChat bot, in-app history/review canvas, `webxdc/` mini-app and `web/` review-canvas source. The `archive/webxdc-web-final` git tag preserves the last two source directories. Old release assets, including `.xdc` files, are no longer published.
+- [Archived README](docs/readme-before-cleanup-2026-11-29.md): earlier setup notes, experiments and verification history. Historical claims there do not describe the current release.
 
-## Privacy
-
-- Feed sync only fetches the encrypted page; the app does not upload list data for sync.
-- No reminders, todos, pairing keys, or personal endpoints are in this repository.
-
-## Browser simulation demos
-
-- [Two-phone shared-list simulation](https://vanipy.com/tindak/shared-list-simulation/) - a browser-local, invented-data demo of the original merge engine. It does not connect to DeltaChat or any real phone. Its controls do not generate a same-field conflict; see the limitations on the page and in the [source README](demos-shared-list-simulation/README.md). The archive download is historical v0.4, not a current release or an upgrade to an existing list.
-
-
-
-- [Can a webxdc app use the Web Crypto API (`crypto.subtle`)?](docs/research/webxdc-secure-context-and-web-crypto.md) - source reading across clients; runtime behavior remains unverified.
-
-- [GitHub as storage has limits](docs/research/github-storage-limits.md) - a brief on current repository-size and bandwidth policies, not a blanket endorsement of GitHub for encrypted storage.
-- [Cloudflare Free plan and a long-lived chat bot](docs/research/cloudflare-free-plan-long-lived-bot.md) - current documented limits and open questions; nothing deployed or tested.
-- [Free hosting for an always-on chat bot](docs/research/free-hosting-for-an-always-on-chat-bot.md) - dated vendor-page comparison; no candidate deployed or tested end to end.
-- [Third-party licence notices for an Android app that bundles Python and a native Rust library](docs/research/third-party-notices-for-android-python-and-native-rpc.md) - a dated checklist, not a release inventory or legal minimum.
-- [Upgrading a webxdc app and its state](docs/research/upgrading-a-webxdc-app-and-its-state.md) - forum reports and open questions; no Delta Chat version tested.
-
-## Family naming and compatibility
-
-The Android identity is **tindak**: `com.vanipy.tindak`, a separate install from historical `com.vanipy.intodo`, with fresh configuration and pairing. Old tagged releases retain their original bytes and filenames. Current downloads use `tindak-v<version>`.
-
-## Historical Android 0.5.16 rename update (superseded)
-
-The 0.5.16 historical release was a naming-only update that kept the previous package and paired data. That plan was superseded by the 0.5.20 identity reset below. Old tagged releases retain their original package and bytes. See `docs/releases/0.5.16.md` for the historical scope.
-
-
-## Tindak identity reset, 20 November 2026
-
-The project repository, Android package (`com.vanipy.tindak`), updater artifact names,
-widget actions and browser/miniapp local storage now use tindak. The actual task app
-is served at `/tindak/`, not a redirect. The review prototype and code canvas remain
-separate under `/tindak/review/` and `/tindak/code-review/`.
-
-Android 0.5.20 is a separate install from previous `com.vanipy.intodo` APKs. Existing
-configuration and browser state are not migrated. Tagged historical releases remain
-available unchanged. The new install needs its own on-device pairing key and feed
-setup before it can decrypt reminders. This change does not re-pair the phone, alter
-an existing bot account or publish/send a miniapp into a real chat. Reminder content
-and the existing encrypted feed are not deleted or reset. Do not uninstall the old
-app until you have finished any setup you still need. Browser tasks remain local,
-without Android task sync or timed alerts.
-
-## DeltaChat mini-app and web review canvas removed, 29 November 2026
-
-At the owner's request, **tindak for DeltaChat** (the webxdc shared-list
-mini-app, `webxdc/`) and **tindak for web** (the hosted review-canvas page
-source, `web/`) are removed from this repository. Tag `archive/webxdc-web-final`
-marks the last commit that still contains them and is the recovery path. The
-source-review canvas at `/tindak/code-review/` is retired with them; the task
-homepage at `/tindak/`, the review prototype at `/tindak/review/` and the
-historical shared-list simulation at `/tindak/shared-list-simulation/` stay
-live and unchanged. Tagged `.xdc` releases remain published as historical
-artifacts; they do not update to anything new. The Android app, its releases,
-the feed tooling and the browser task app are not affected.
-
----
-
-Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
+Built with AI assistance. Not everything has been reviewed by the repository owner.
