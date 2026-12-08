@@ -58,6 +58,12 @@ Anyone with the page link can fetch the ciphertext. Only the paired private key 
 
 [Browser-local tasks](https://vanipy.com/tindak/tasks/) lets you edit lists in that browser. It does **not** sync with Android or your Instinct feed, and its dates do not send alerts. Browser storage and JSON backups are unencrypted; keep private backups private. See [its own guide](browser-tasks/README.md).
 
+## Roadmap
+
+Ideas, not built yet.
+
+- **Due-now pill (idea).** On Android 16, while a feed item is actually due, show a Live Update (promoted ongoing notification): the item's title as the status-bar chip and one action that opens the list. It must hang on a real due item, never a re-engagement ping, so it appears only while something is due and clears when nothing is. Below Android 16 it degrades to the normal ongoing notification. Background: [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/). Nothing built.
+
 ## Development
 
 - [`app/`](app/): Java Android app and widget. Build with JDK 17, Android SDK 34 and `./gradlew assembleDebug`; run unit tests with `./gradlew testDebugUnitTest`.
