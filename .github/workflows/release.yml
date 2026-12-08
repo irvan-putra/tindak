@@ -32,7 +32,7 @@ jobs:
     # patuh pre-publish source gate: package, version format, label,
     # permission/license drift, family icon geometry. Runs on the tree being
     # released (pre-stamp state, which must itself stay clean).
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ac0d78d16832abb36a174177c1ed619da4953748
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@86f4a5851ae1a0a8def8d9bf9a56760513b091df
     with:
       app: tindak
       published: false
@@ -179,7 +179,7 @@ jobs:
     # the stamped candidate version) before anything is published. This is the
     # preventive boundary.
     needs: build
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ac0d78d16832abb36a174177c1ed619da4953748
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@86f4a5851ae1a0a8def8d9bf9a56760513b091df
     with:
       app: tindak
       published: false
@@ -213,7 +213,7 @@ jobs:
     # post-publish: verifies the live release (tag, APK name, checksum,
     # gallery card, downloaded sha256, packaged icon). Detects, cannot undo.
     needs: publish
-    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@ac0d78d16832abb36a174177c1ed619da4953748
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@86f4a5851ae1a0a8def8d9bf9a56760513b091df
     with:
       app: tindak
       published: true
