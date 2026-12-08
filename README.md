@@ -63,6 +63,8 @@ Anyone with the page link can fetch the ciphertext. Only the paired private key 
 Ideas, not built yet.
 
 - **Due-now pill (idea).** On Android 16, while a feed item is actually due, show a Live Update (promoted ongoing notification): the item's title as the status-bar chip and one action that opens the list. It must hang on a real due item, never a re-engagement ping, so it appears only while something is due and clears when nothing is. Below Android 16 it degrades to the normal ongoing notification. Background: [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/). Nothing built.
+- **Phone-side storage adapters (idea).** Add optional phone-side storage adapters one at a time, easiest first, so the list can live in more than one place. No new account, paid service or expanded access without asking first. Nothing built.
+- **Version history apart from conflicts (idea).** If the app ever edits items two-way, show an item's ordinary version history, including your own edits, separately from genuine conflicts that need a choice; a normal version is never labelled a conflict. Nothing built.
 
 ## Development
 
