@@ -24,6 +24,7 @@ Do not choose **Re-pair this phone** for a routine update or sync. Replacing the
 ## Daily use
 
 - **Sync now** fetches the latest published list. Background sync is scheduled roughly every 30 minutes, but Android may delay it. The widget also has a refresh button.
+- The feed fetch is conditional where the host allows it: the app keeps the validator (ETag), the bytes and the payload of the last response that carried a payload, sends the validator back, and a 304 reuses those bytes instead of downloading the feed again (his review choice 2026-12-11). A viewer that serves a new address per revision never answers 304, so nothing changes there; the page itself is still loaded by the viewer's own flow.
 - The app shows the groups supplied by the feed, such as Today and Upcoming. Tap a group header to fold or unfold it; this choice is remembered on the device. The widget stays flat.
 - A row shows a date/time when its feed item has `when`, and a project label when it has `category`. Missing fields produce no invented date or label.
 - **Demo** shows bundled fictional items, separate from the real list.
