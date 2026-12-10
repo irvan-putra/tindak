@@ -127,7 +127,7 @@ public class SyncEngine {
                     if (!"GET".equals(req.getMethod())) return null;
                     if (!url.contains("instinctusercontent.com")) return null; // let WebView handle viewer/nav
                     try {
-                        return fetch(url, cm, found, main, cb, finished);
+                        return fetch(feedContext, url, cm, found, main, cb, finished);
                     } catch (Exception e) {
                         return null; // fall back to WebView's own fetch
                     }
@@ -159,8 +159,9 @@ public class SyncEngine {
                 || (host != null && host.endsWith(".instinctusercontent.com"));
     }
 
-    private static WebResourceResponse fetch(String url, CookieManager cm, String[] found,
-                                             Handler main, Callback cb, boolean[] finished) throws Exception {
+    private static WebResourceResponse fetch(Context context, String url, CookieManager cm,
+                                             String[] found, Handler main, Callback cb,
+                                             boolean[] finished) throws Exception {
         String current = url;
         HttpURLConnection conn = null;
         for (int hops = 0; hops < 4; hops++) {
@@ -173,6 +174,10 @@ public class SyncEngine {
             String cookie = cm.getCookie(current);
             if (cookie != null) conn.setRequestProperty("Cookie", cookie);
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) InstinctWidget/0.4");
+            // Ask "still the same?" only for the address we already hold bytes
+            // for, and only with the validator the host itself gave.
+            String cachedEtag = FetchCache.etag(context, url);
+            if (!cachedEtag.isEmpty()) conn.setRequestProperty("If-None-Match", cachedEtag);
             conn.connect();
             int hopCode = conn.getResponseCode();
             List<String> hopCookies = conn.getHeaderFields().get("Set-Cookie");
@@ -193,6 +198,24 @@ public class SyncEngine {
         List<String> setCookies = conn.getHeaderFields().get("Set-Cookie");
         if (setCookies != null) for (String sc : setCookies) cm.setCookie(url, sc);
         int code = conn.getResponseCode();
+        if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+            // Unchanged since the bytes we already hold: serve those to the page
+            // and reuse the payload instead of downloading the feed again. With
+            // nothing cached to fall back on, let the WebView fetch it itself.
+            byte[] cachedBody = FetchCache.body(context, url);
+            String cachedPayload = FetchCache.payload(context, url);
+            if (cachedBody == null || cachedPayload == null) return null;
+            if (found[0] == null) found[0] = cachedPayload;
+            String cachedMime = "application/octet-stream";
+            String cachedCt = conn.getContentType();
+            if (cachedCt != null) {
+                int semi = cachedCt.indexOf(';');
+                cachedMime = semi > 0 ? cachedCt.substring(0, semi).trim() : cachedCt.trim();
+            }
+            return new WebResourceResponse(cachedMime, "utf-8", 200, "OK",
+                    java.util.Collections.singletonMap("Content-Type", cachedMime),
+                    new ByteArrayInputStream(cachedBody));
+        }
         InputStream in = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
         if (in == null) return null;
         final long declaredBody = conn.getContentLengthLong(); // -1 when the server gives none
@@ -222,11 +245,19 @@ public class SyncEngine {
         }
         in.close();
         byte[] body = buf.toByteArray();
+        boolean tookPayload = false;
         if (found[0] == null) {
             String text = new String(body, "ISO-8859-1");
             Matcher m = PAYLOAD.matcher(text);
-            if (m.find()) found[0] = m.group(1);
-            else if (text.contains("IFW0.awaiting-pairing")) found[0] = "AWAITING";
+            if (m.find()) {
+                found[0] = m.group(1);
+                tookPayload = true;
+            } else if (text.contains("IFW0.awaiting-pairing")) found[0] = "AWAITING";
+        }
+        if (tookPayload) {
+            // Remember what carried the payload, with the host's own validator,
+            // so the next sync can be answered with a 304 and these bytes.
+            FetchCache.save(context, url, conn.getHeaderField("ETag"), body, found[0]);
         }
         String mime = "application/octet-stream";
         String ct = conn.getContentType();
