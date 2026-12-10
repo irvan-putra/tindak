@@ -12,9 +12,10 @@ case "$ORIGIN" in
   *) echo "stage-demo-pages: refusing - unexpected origin: ${ORIGIN:-none}" >&2; exit 1 ;;
 esac
 BRANCH="$(git -C "$PAGES" symbolic-ref --short -q HEAD || true)"
-if [ -n "$BRANCH" ] && [ "$BRANCH" != gh-pages ]; then
-  echo "stage-demo-pages: refusing - expected gh-pages, got $BRANCH" >&2; exit 1
-fi
+case "$BRANCH" in
+  ""|gh-pages|pages-base) ;;
+  *) echo "stage-demo-pages: refusing - expected gh-pages or pages-base, got $BRANCH" >&2; exit 1 ;;
+esac
 # No preexisting change outside the approved additive paths is allowed.
 OUTSIDE_BEFORE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' || true)"
 [ -z "$OUTSIDE_BEFORE" ] || { echo "stage-demo-pages: refusing preexisting changes:" >&2; echo "$OUTSIDE_BEFORE" >&2; exit 1; }
