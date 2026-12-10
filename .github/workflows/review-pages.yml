@@ -8,7 +8,7 @@
 # canvas and the webxdc mini-app were removed on 2026-11-29; tag
 # archive/webxdc-web-final is the last commit that has them. What remains is
 # the task homepage, the /review/ prototype and the shared-list simulation,
-# all staged additively over a gh-pages checkout.
+# all staged additively over the site base kept in pages-base/ on main.
 #
 # Security shape, two jobs:
 #   build  - holds ONLY contents: read. Stages the site and uploads the
@@ -20,8 +20,9 @@
 #
 # Single release owner assumption: this workflow is the only deployer to the
 # github-pages environment. The concurrency group serializes runs of THIS
-# workflow; no other workflow may deploy to github-pages and the gh-pages
-# branch is not the served source.
+# workflow; no other workflow may deploy to github-pages. The served content
+# comes from this artifact: the site base in pages-base/ on main, plus the
+# pages staged from the source folders below. There is no gh-pages branch.
 
 name: publish site
 
@@ -32,6 +33,7 @@ on:
       - 'browser-tasks/**'
       - 'review-prototype/**'
       - 'demos-shared-list-simulation/**'
+      - 'pages-base/**'
       - 'tools/release/**'
       - '.github/workflows/review-pages.yml'
   workflow_dispatch:
@@ -56,11 +58,11 @@ jobs:
         with:
           path: source
 
-      - name: Check out the full current site (gh-pages)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: gh-pages
-          path: site
+      - name: Start the site from the base kept in pages-base on main
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          cp -a source/pages-base/. site/
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
