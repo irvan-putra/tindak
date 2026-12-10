@@ -11,7 +11,10 @@ case "$ORIGIN" in
  *) echo 'Unexpected Pages origin' >&2; exit 1 ;;
 esac
 BRANCH="$(git -C "$PAGES" symbolic-ref --short -q HEAD || true)"
-[ -z "$BRANCH" ] || [ "$BRANCH" = gh-pages ] || { echo 'Expected gh-pages' >&2; exit 1; }
+case "$BRANCH" in
+ ""|gh-pages|pages-base) ;;
+ *) echo 'Expected gh-pages or pages-base' >&2; exit 1 ;;
+esac
 OUTSIDE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' | grep -Ev '^(code-review/|shared-list-simulation/|tasks/)' || true)"
 [ -z "$OUTSIDE" ] || { echo 'Refusing changes outside approved web directories' >&2; echo "$OUTSIDE" >&2; exit 1; }
 mkdir -p "$PAGES/tasks"

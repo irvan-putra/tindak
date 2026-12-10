@@ -59,10 +59,21 @@ jobs:
           path: source
 
       - name: Start the site from the base kept in pages-base on main
+        # The staging scripts expect a git checkout of this repo on a site
+        # branch, so the base becomes an ephemeral local repo. Nothing is
+        # pushed: the artifact is the only output and site/.git is dropped.
         run: |
           set -euo pipefail
           mkdir -p site
           cp -a source/pages-base/. site/
+          cd site
+          git init -q
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git checkout -q -b pages-base
+          git add -A
+          git commit -q -m 'site base from main: pages-base'
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

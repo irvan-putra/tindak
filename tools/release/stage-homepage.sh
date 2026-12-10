@@ -9,7 +9,10 @@ case "$(git -C "$PAGES" remote get-url origin)" in
  *) echo 'Unexpected Pages origin' >&2; exit 1 ;;
 esac
 BRANCH="$(git -C "$PAGES" symbolic-ref --short -q HEAD || true)"
-[ -z "$BRANCH" ] || [ "$BRANCH" = gh-pages ] || exit 1
+case "$BRANCH" in
+ ""|gh-pages|pages-base) ;;
+ *) exit 1 ;;
+esac
 OUTSIDE="$(git -C "$PAGES" status --porcelain | awk '{print $2}' | grep -Ev '^(code-review/|shared-list-simulation/|tasks/)' || true)"
 [ -z "$OUTSIDE" ] || { echo 'Unexpected pending page changes' >&2; exit 1; }
 mkdir -p "$PAGES/review"
