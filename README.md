@@ -2,6 +2,8 @@
 
 An Android app and home-screen widget that show the reminders and todos your Instinct publishes for you. The real list is encrypted for your paired phone. A built-in fictional demo works offline without setup.
 
+The roadmap is the [Roadmap](#roadmap): one line per item, each pointing at its issue.
+
 ## Install or update
 
 Get the APK from [Releases](https://github.com/irvan-putra/tindak/releases). Only the current release is kept; older git tags remain as source history.
