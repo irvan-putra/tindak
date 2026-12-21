@@ -23,6 +23,8 @@ written files here, and none is credited in the tree.
   its own license next to it.
 - The fictional demo items in the app and the invented sample items in the shared-list
   simulation are made up on purpose. They are not anyone's real list.
+- The repository is licensed AGPL-3.0-or-later; `LICENSE` holds the full text. That is a licence
+  for the work, and it is not a warranty from a person either.
 - This is a disclosure, not a warranty.
 
 Found something wrong? Open an issue in this repository.
