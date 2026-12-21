@@ -6,6 +6,9 @@ Retains the exact original JS merge engine and two simulated phones, synchronous
 
 React and ReactDOM licenses are in THIRD_PARTY_LICENSES.txt.
 
+The later screen flow for the same conflict, drawn as a concept rather than code, is
+[the multiverse trimming conflict concept](../docs/research/multiverse-trimming-conflict-concept.md).
+
 ## Preview
 
 ![Historical simulation desktop preview](preview-1280.png)
