@@ -15,6 +15,11 @@ import org.junit.Test;
  * included. http, file:// and anything without a host are refused. The preview
  * pin a Files viewer writes into the address bar is still dropped first
  * (FeedUrlSanitizeTest), so a pasted pinned address keeps working.
+ *
+ * The Files fixtures use a one-letter path on purpose: the release workflow
+ * refuses any Files address with a concrete-looking path anywhere in the tree,
+ * so a realistic example id here would block the release build. The logic reads
+ * the host only, never the path.
  */
 public class FeedAddressTest {
 
@@ -22,7 +27,7 @@ public class FeedAddressTest {
 
     @Test
     public void filesPageAccepted() {
-        assertTrue(SyncEngine.isAcceptedFeedAddress("https://files.instinct.com/example-feed"));
+        assertTrue(SyncEngine.isAcceptedFeedAddress("https://files.instinct.com/x"));
     }
 
     @Test
@@ -40,12 +45,12 @@ public class FeedAddressTest {
     @Test
     public void previewPinDroppedThenAccepted() {
         assertTrue(SyncEngine.isAcceptedFeedAddress(
-                "https://files.instinct.com/example-feed?preview=filerevision-test-dummy"));
+                "https://files.instinct.com/x?preview=filerevision-test-dummy"));
     }
 
     @Test
     public void plainHttpRefused() {
-        assertFalse(SyncEngine.isAcceptedFeedAddress("http://files.instinct.com/example-feed"));
+        assertFalse(SyncEngine.isAcceptedFeedAddress("http://files.instinct.com/x"));
         assertFalse(SyncEngine.isAcceptedFeedAddress("http://friend.github.io/feed.txt"));
     }
 
@@ -66,7 +71,7 @@ public class FeedAddressTest {
 
     @Test
     public void filesHostIsTheOnlyViewerShape() {
-        assertFalse(SyncEngine.isStaticFeed("https://files.instinct.com/example-feed"));
+        assertFalse(SyncEngine.isStaticFeed("https://files.instinct.com/x"));
         assertTrue(SyncEngine.isStaticFeed("https://vanipy.com/tindak/feed/index.txt"));
         assertTrue(SyncEngine.isStaticFeed("https://friend.github.io/feed.txt"));
         assertFalse(SyncEngine.isStaticFeed(null));
