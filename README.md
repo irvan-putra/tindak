@@ -227,4 +227,16 @@ signed APK, checks the built bytes with patuh, and publishes one GitHub Release 
 the notes from `docs/releases/<version>.md`. [AGENTS.md](AGENTS.md) is the short version of how
 to work in this repository.
 
+## License
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE) for the full text.
+
+Third-party components keep their own licences. The APK ships the AndroidX libraries
+(WorkManager, DrawerLayout, SwipeRefreshLayout), which are Apache-2.0. Robolectric (MIT) and
+JUnit (EPL-1.0) are test dependencies and are not in the APK. The shared-list simulation bundles
+React and ReactDOM (MIT) and carries their notices in its `THIRD_PARTY_LICENSES.txt`. The DejaVu
+Sans Bold font under `tools/assets/fonts/` has its own license beside it. Apache-2.0 and MIT are
+compatible with AGPL-3.0; JUnit's EPL-1.0 is not GPL-compatible, which is why it stays a test
+dependency.
+
 Built with AI assistance. Not everything has been reviewed by the repository owner.
