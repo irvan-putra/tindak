@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Put an encrypted feed payload where the Pages site serves it.
+"""Put an encrypted feed payload where the site serves it.
 
-The feed is one plain file: pages-base/feed/index.txt, published as
+The feed is one plain file, by default pages-base/feed/index.txt, published as
 https://vanipy.com/tindak/feed/index.txt by the "publish site" workflow (that
 workflow republishes whenever a push touches pages-base/). The file holds a
 single line, IFW1.<payload>, and nothing else. It is ciphertext for one paired
@@ -20,8 +20,15 @@ checks the committed file instead of writing it: exactly one payload, no
 plaintext, nothing appended. The publish-site workflow runs this before it
 deploys, so a plaintext feed committed by mistake stops the deploy.
 
+For another person's repository and host, two options move the file and change
+the address the script reports; nothing else changes:
+
+    python3 tools/publish_feed.py --out site/feed/index.txt \
+        --url https://example.com/feed/index.txt
+
 Before the first real publish the file holds IFW0.awaiting-pairing, which the
-app already understands as "your list has not been published yet".
+app already understands as "your list has not been published yet"; write it on
+purpose with --awaiting-pairing.
 
 Only the payload is written. Nothing here reads or prints the plaintext.
 """
@@ -65,40 +72,74 @@ def as_payload(text, source):
     return stripped
 
 
-def check(path):
+def check(path, url):
     if not path.exists():
         fail("%s is missing; publish a feed first" % path)
     payload = as_payload(path.read_text(encoding="utf-8"), str(path))
     state = "awaiting-pairing placeholder" if payload == AWAITING else "one IFW1 payload"
     sys.stdout.write("publish_feed: %s holds %s (%d bytes) served at %s\n"
-                     % (path, state, len(payload), URL))
+                     % (path, state, len(payload), url))
     return 0
 
 
-def write(path, allow_awaiting):
-    payload = as_payload(sys.stdin.read(), "stdin")
-    if payload == AWAITING and not allow_awaiting:
-        fail("stdin is the awaiting-pairing placeholder; pass --awaiting-pairing to write that on purpose")
+def write(path, url, allow_awaiting):
+    if allow_awaiting:
+        # The flag names the file's content, so stdin is not consulted and the
+        # placeholder cannot be written by accident.
+        payload = AWAITING
+    else:
+        payload = as_payload(sys.stdin.read(), "stdin")
+        if payload == AWAITING:
+            fail("stdin is the awaiting-pairing placeholder; pass --awaiting-pairing to write that on purpose")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(payload + "\n", encoding="utf-8")
     sys.stdout.write("publish_feed: wrote %s (%d bytes)\n"
                      "  served at %s after the site republishes\n"
-                     "  commit and push pages-base/feed/index.txt, then wait for the publish-site run\n"
+                     "  commit and push %s, then wait for the publish run\n"
                      "  (GitHub Pages caches for up to 10 minutes, so the phone may need two syncs)\n"
-                     % (path, len(payload) + 1, URL))
+                     % (path, len(payload) + 1, url, path))
     return 0
 
 
+def parse(argv):
+    """Read the small flag set by hand so the old forms keep working unchanged."""
+    opts = {"check": False, "awaiting": False, "out": None, "url": None, "path": None}
+    rest = argv[1:]
+    index = 0
+    while index < len(rest):
+        arg = rest[index]
+        if arg == "--check":
+            opts["check"] = True
+        elif arg == "--awaiting-pairing":
+            opts["awaiting"] = True
+        elif arg in ("--out", "--url"):
+            if index + 1 >= len(rest):
+                fail("%s needs a value" % arg)
+            opts[arg[2:]] = rest[index + 1]
+            index += 1
+        elif arg.startswith("--out=") or arg.startswith("--url="):
+            key, value = arg[2:].split("=", 1)
+            opts[key] = value
+        elif arg.startswith("-"):
+            fail("unknown option %s" % arg)
+        else:
+            if opts["path"] is not None:
+                fail("unexpected extra argument %s" % arg)
+            opts["path"] = arg
+        index += 1
+    return opts
+
+
 def main(argv):
-    args = argv[1:]
-    if args and args[0] == "--check":
-        path = Path(args[1]) if len(args) > 1 else DEFAULT_PATH
-        return check(path)
-    if args and args[0] == "--awaiting-pairing":
-        return write(DEFAULT_PATH, True)
-    if args:
-        fail("usage: publish_feed.py [--check [PATH]] [--awaiting-pairing] (payload on stdin)")
-    return write(DEFAULT_PATH, False)
+    opts = parse(argv)
+    url = opts["url"] or URL
+    if opts["check"]:
+        return check(Path(opts["path"] or opts["out"] or DEFAULT_PATH), url)
+    if opts["path"]:
+        fail("usage: publish_feed.py [--check [PATH]] [--out PATH] [--url URL] "
+             "[--awaiting-pairing] (payload on stdin)")
+    path = Path(opts["out"] or DEFAULT_PATH)
+    return write(path, url, opts["awaiting"])
 
 
 if __name__ == "__main__":

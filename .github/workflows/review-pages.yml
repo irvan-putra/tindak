@@ -34,6 +34,8 @@ on:
       - 'review-prototype/**'
       - 'demos-shared-list-simulation/**'
       - 'pages-base/**'
+      - 'tools/publish_feed.py'
+      - 'tools/test_publish_feed.py'
       - 'tools/release/**'
       - '.github/workflows/review-pages.yml'
   workflow_dispatch:
@@ -61,7 +63,10 @@ jobs:
       - name: Check the published feed file
         # The feed is one ciphertext line under pages-base/feed/. Refuse to deploy a
         # plaintext feed, a second line, or anything that is not a single payload.
-        run: python3 source/tools/publish_feed.py --check source/pages-base/feed/index.txt
+        # The publisher's own tests run first, so a broken publisher cannot deploy.
+        run: |
+          python3 -m unittest source/tools/test_publish_feed.py
+          python3 source/tools/publish_feed.py --check source/pages-base/feed/index.txt
 
       - name: Start the site from the base kept in pages-base on main
         # The staging scripts expect a git checkout of this repo on a site
