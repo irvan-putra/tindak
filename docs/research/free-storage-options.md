@@ -9,16 +9,6 @@ Status: the vendor comparison moved to Kaji on 8 Dec 2026: [Free hosting and sto
 - Public GitHub works as an encrypted backup and mirror, not as a live database.
 - The webxdc boundary stands: the official [webxdc spec](https://webxdc.org/docs/spec/messenger.html) requires messengers to deny mini-apps all internet access, so these databases and servers are options for the native app or a separate relay process, never for code inside the `.xdc`.
 
-## The other databases on the list
-
-Read 12 Nov 2026. How the rest of the list fits this app:
-
-- Supabase: rich but pauses after a week without activity, so an always-on relay cannot sit on it.
-- MongoDB Atlas M0: durable but tiny; 512 MB suits a small encrypted ops log.
-- Upstash Redis: a sidecar for rate limiting or queues, never the primary store.
-- Qdrant Cloud: only if semantic search over items is wanted, not a general store.
-- Turso also offers embedded replicas, which sync devices against the same SQLite database; that is part of why it leads the list.
-
 ## Choices kept open
 
 Nothing here needs an answer now. The open forks:
