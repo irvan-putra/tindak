@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Encrypt a widget feed JSON to the phone's public key.
+"""Encrypt a feed JSON to the phone's public key.
 
 Usage: python3 encrypt_feed.py PUBKEY_B64URL < feed.json
-Prints the payload to embed in the feed File page as: IFW1.<output>
-The page constant lives in src/App.tsx of the widget-feed File project
-(file-01M76GMYFDV4NXSD7SQNWFS0AV). Rebuild + publish the File after changes.
+Prints the bare payload. tools/publish_feed.py adds the IFW1. prefix and writes
+the site file, and app/src/main/java/com/vanipy/tindak/Crypto.java is the other
+half of the same format. The public key comes from the paired app's pairing
+screen; the private half never leaves the phone.
+
+Every run stamps a fresh UTC generated_at, so each publish is a new generation
+and a phone can refuse a stale or replayed feed.
 """
 import base64, json, os, sys
 from datetime import datetime, timezone
