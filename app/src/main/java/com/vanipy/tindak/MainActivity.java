@@ -246,7 +246,7 @@ public class MainActivity extends Activity {
         int pad = (int)(20 * getResources().getDisplayMetrics().density);
         form.setPadding(pad, pad, pad, pad);
         TextView note = new TextView(this);
-        note.setText("Demo is bundled in the app and works offline. Only your real reminders need a feed address. Your existing pairing key is kept; saving does not confirm a successful sync.");
+        note.setText("Paste the feed address your Instinct gave you. Demo is bundled in the app and works offline, so only your real reminders need an address. Your existing pairing key is kept; saving does not confirm a successful sync.");
         form.addView(note);
         boolean legacyDemo = !Prefs.dualConfigured(this) && DemoFeed.isSynthetic(Prefs.feed(this));
         String current = SyncEngine.effectiveFeedUrl(this);
@@ -263,8 +263,8 @@ public class MainActivity extends Activity {
                 .setView(scroll).setPositiveButton("Save real feed", null).setNegativeButton("Cancel", null).create();
         dialog.setOnShowListener(d -> dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String r = SyncEngine.canonicalFeedUrl(real.getText().toString());
-            if (!r.startsWith("https://files.instinct.com/")) {
-                real.setError("Use your real HTTPS Files feed address"); return;
+            if (!SyncEngine.isAcceptedFeedAddress(r)) {
+                real.setError("Paste the https feed address your Instinct gave you"); return;
             }
             adapter.setRows(new ArrayList<>()); WidgetProvider.blankAll(this);
             ++syncGen; syncRunning = false; syncNow.setEnabled(true);

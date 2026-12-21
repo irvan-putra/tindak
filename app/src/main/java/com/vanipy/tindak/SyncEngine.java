@@ -66,7 +66,48 @@ public class SyncEngine {
         String onDevice = Prefs.feedUrl(c);
         return canonicalFeedUrl(onDevice.isEmpty() ? FEED_URL : onDevice);
     }
+    /**
+     * The Files host whose pages wrap the payload in a viewer. Every other address
+     * is read as a plain payload file: the response body is the feed itself.
+     */
+    private static final String FILES_HOST = "files.instinct.com";
+    /**
+     * Addresses the "Set up real feed" dialog accepts: any https address, because a
+     * feed is either a Files page or a plain payload file on whatever host its
+     * publisher has - a friend's own Pages site included. http, file:// and anything
+     * without a host are refused, so a pasted address cannot come in over plaintext
+     * or point at the phone's own storage.
+     */
+    public static boolean isAcceptedFeedAddress(String url) {
+        String u = canonicalFeedUrl(url);
+        if (!u.startsWith("https://")) return false;
+        return !hostOf(u).isEmpty();
+    }
+    /** True when the address is a plain payload file rather than a Files viewer page. */
+    public static boolean isStaticFeed(String url) {
+        String host = hostOf(url);
+        return !host.isEmpty() && !FILES_HOST.equalsIgnoreCase(host);
+    }
+    /** Host of an address, or "" when it has none. */
+    static String hostOf(String url) {
+        try {
+            return new java.net.URL(url).getHost();
+        } catch (Exception e) {
+            return "";
+        }
+    }
     private static final Pattern PAYLOAD = Pattern.compile("IFW1\\.([A-Za-z0-9_\\-]{40,})");
+    /**
+     * The payload a response body carries, or null when it carries none.
+     * "AWAITING" is the published-but-not-ready marker: the body says the list has
+     * not been published yet, which is a state to report, not a failure to retry.
+     */
+    static String payloadIn(String body) {
+        Matcher m = PAYLOAD.matcher(body);
+        if (m.find()) return m.group(1);
+        if (body.contains("IFW0.awaiting-pairing")) return "AWAITING";
+        return null;
+    }
     private static final long TIMEOUT_MS = 90000;
 
     public interface Callback {
@@ -92,6 +133,15 @@ public class SyncEngine {
             cb.onDone(false, "feed URL not configured");
             return;
         }
+        if (!isAcceptedFeedAddress(feedUrl)) {
+            // Saved before 0.5.28 or typed by hand: an address that is not https cannot
+            // be fetched safely, so say so instead of loading it.
+            Prefs.saveStatus(context, "sync failed: feed address must be https");
+            cb.onDone(false, "the feed address must be an https address");
+            return;
+        }
+        final String feedHost = hostOf(feedUrl);
+        final boolean staticFeed = isStaticFeed(feedUrl);
         Handler main = new Handler(Looper.getMainLooper());
         main.post(() -> {
             final boolean[] finished = {false};
@@ -120,24 +170,33 @@ public class SyncEngine {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                     String url = req.getUrl().toString();
-                    if (!expectedHost(req.getUrl().getHost())) {
+                    if (!expectedHost(feedHost, req.getUrl().getHost())) {
                         // block third-party subresources (analytics beacons etc.)
                         return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                     }
                     if (!"GET".equals(req.getMethod())) return null;
+                    if (staticFeed && url.equals(feedUrl)) {
+                        // A plain payload file: the body is the feed, so the bytes we
+                        // fetch here are the ones the scan below looks for. Fetching it
+                        // ourselves keeps redirects, the byte cap and the ETag reuse
+                        // identical to the Files path.
+                        try {
+                            return fetch(feedContext, url, feedHost, cm, found, main, cb, finished);
+                        } catch (Exception e) {
+                            return null; // fall back to WebView's own fetch
+                        }
+                    }
                     if (!url.contains("instinctusercontent.com")) return null; // let WebView handle viewer/nav
                     try {
-                        return fetch(feedContext, url, cm, found, main, cb, finished);
+                        return fetch(feedContext, url, feedHost, cm, found, main, cb, finished);
                     } catch (Exception e) {
                         return null; // fall back to WebView's own fetch
                     }
                 }
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                    String host = req.getUrl().getHost();
-                    boolean allowed = "files.instinct.com".equals(host)
-                            || (host != null && host.endsWith(".instinctusercontent.com"));
-                    return !allowed; // true = block: we never leave the expected origins
+                    // Never leave the origins this feed is allowed to touch.
+                    return !expectedHost(feedHost, req.getUrl().getHost());
                 }
                 @Override
                 public void onPageFinished(WebView view, String url) {
@@ -151,15 +210,17 @@ public class SyncEngine {
 
     private static final int MAX_BODY = 4 * 1024 * 1024;
 
-    private static boolean expectedHost(String host) {
-        // api.instinct.com is part of the Files viewer's own flow: the public page
-        // mints its content lease there. Blocking it (as a "third party") leaves the
-        // page without content - that was the v0.1 "payload not found on page" bug.
-        return "files.instinct.com".equals(host) || "api.instinct.com".equals(host)
+    private static boolean expectedHost(String feedHost, String host) {
+        // The feed's own host, plus the Files origins: api.instinct.com is part of the
+        // Files viewer's own flow (the public page mints its content lease there), and
+        // blocking it leaves the page without content - that was the v0.1 "payload not
+        // found on page" bug. Nothing else is fetched or navigated to.
+        return (host != null && host.equalsIgnoreCase(feedHost))
+                || FILES_HOST.equals(host) || "api.instinct.com".equals(host)
                 || (host != null && host.endsWith(".instinctusercontent.com"));
     }
 
-    private static WebResourceResponse fetch(Context context, String url, CookieManager cm,
+    private static WebResourceResponse fetch(Context context, String url, String feedHost, CookieManager cm,
                                              String[] found, Handler main, Callback cb,
                                              boolean[] finished) throws Exception {
         String current = url;
@@ -187,7 +248,7 @@ public class SyncEngine {
                 conn.disconnect();
                 if (loc == null) return null;
                 String next = new URL(new URL(current), loc).toString();
-                if (!expectedHost(new URL(next).getHost())) return null; // refuse to follow off-origin
+                if (!expectedHost(feedHost, new URL(next).getHost())) return null; // refuse to follow off-origin
                 current = next;
                 continue;
             }
@@ -247,12 +308,11 @@ public class SyncEngine {
         byte[] body = buf.toByteArray();
         boolean tookPayload = false;
         if (found[0] == null) {
-            String text = new String(body, "ISO-8859-1");
-            Matcher m = PAYLOAD.matcher(text);
-            if (m.find()) {
-                found[0] = m.group(1);
-                tookPayload = true;
-            } else if (text.contains("IFW0.awaiting-pairing")) found[0] = "AWAITING";
+            String payload = payloadIn(new String(body, "ISO-8859-1"));
+            if (payload != null) {
+                found[0] = payload;
+                tookPayload = !"AWAITING".equals(payload);
+            }
         }
         if (tookPayload) {
             // Remember what carried the payload, with the host's own validator,
