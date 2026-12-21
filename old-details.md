@@ -127,6 +127,7 @@ The debug APK lands in `app/build/outputs/apk/debug/` and is debug-signed. Publi
 - [Free hosting for an always-on chat bot](docs/research/free-hosting-for-an-always-on-chat-bot.md) - dated vendor-page comparison; no candidate deployed or tested end to end.
 - [Third-party licence notices for an Android app that bundles Python and a native Rust library](docs/research/third-party-notices-for-android-python-and-native-rpc.md) - a dated checklist, not a release inventory or legal minimum.
 - [Upgrading a webxdc app and its state](docs/research/upgrading-a-webxdc-app-and-its-state.md) - forum reports and open questions; no Delta Chat version tested.
+- [The webxdc shared-list prototype demo](docs/research/webxdc-shared-list-prototype-demo.md) - the prototype's dated version record: what each version changed, what was verified on a device and what was not.
 
 ## Family naming and compatibility
 
