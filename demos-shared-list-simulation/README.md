@@ -9,6 +9,9 @@ React and ReactDOM licenses are in THIRD_PARTY_LICENSES.txt.
 The later screen flow for the same conflict, drawn as a concept rather than code, is
 [the multiverse trimming conflict concept](https://github.com/irvan-putra/tindak/blob/main/docs/research/multiverse-trimming-conflict-concept.md).
 
+The prototype's own version record, and what each version did and did not verify, is in
+[the prototype demo note](../docs/research/webxdc-shared-list-prototype-demo.md).
+
 ## Preview
 
 ![Historical simulation desktop preview](preview-1280.png)
