@@ -101,8 +101,10 @@ pip install cryptography
 python3 tools/encrypt_feed.py PUBKEY_B64URL < feed.json
 ```
 
-Publish `IFW1.<script output>` on the feed page, then give the paired user that page's address.
-[`tools/encrypt_feed.mjs`](tools/encrypt_feed.mjs) is the Node equivalent.
+Publish `IFW1.<script output>` as the file your host serves, or let
+[`tools/publish_feed.py`](tools/publish_feed.py) write it into the repository for you, then give
+the paired user that file's address. [`tools/encrypt_feed.mjs`](tools/encrypt_feed.mjs) is the
+Node equivalent.
 
 - `when` is optional: an ISO date (`2026-01-12`) or an offset datetime
   (`2026-01-12T09:00:00+07:00`). It supplies the visible date line; a date buried in `note`

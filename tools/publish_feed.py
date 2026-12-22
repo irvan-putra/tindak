@@ -72,17 +72,31 @@ def as_payload(text, source):
     return stripped
 
 
-def check(path, url):
+def address(url, explicit_path):
+    """The address to report: the one given, this repository's own, or an honest stand-in.
+
+    A file written or checked at a path someone named may belong to another repository and
+    another host, so this repository's address is never printed for it: that would send the
+    reader to a feed that is not theirs. The real address is always available with --url.
+    """
+    if url:
+        return url
+    if explicit_path:
+        return "the address you serve it at"
+    return URL
+
+
+def check(path, url, explicit_path):
     if not path.exists():
         fail("%s is missing; publish a feed first" % path)
     payload = as_payload(path.read_text(encoding="utf-8"), str(path))
     state = "awaiting-pairing placeholder" if payload == AWAITING else "one IFW1 payload"
     sys.stdout.write("publish_feed: %s holds %s (%d bytes) served at %s\n"
-                     % (path, state, len(payload), url))
+                     % (path, state, len(payload), address(url, explicit_path)))
     return 0
 
 
-def write(path, url, allow_awaiting):
+def write(path, url, allow_awaiting, explicit_path):
     if allow_awaiting:
         # The flag names the file's content, so stdin is not consulted and the
         # placeholder cannot be written by accident.
@@ -97,7 +111,7 @@ def write(path, url, allow_awaiting):
                      "  served at %s after the site republishes\n"
                      "  commit and push %s, then wait for the publish run\n"
                      "  (GitHub Pages caches for up to 10 minutes, so the phone may need two syncs)\n"
-                     % (path, len(payload) + 1, url, path))
+                     % (path, len(payload) + 1, address(url, explicit_path), path))
     return 0
 
 
@@ -132,14 +146,15 @@ def parse(argv):
 
 def main(argv):
     opts = parse(argv)
-    url = opts["url"] or URL
+    explicit_path = opts["path"] is not None or opts["out"] is not None
+    url = opts["url"]
     if opts["check"]:
-        return check(Path(opts["path"] or opts["out"] or DEFAULT_PATH), url)
+        return check(Path(opts["path"] or opts["out"] or DEFAULT_PATH), url, explicit_path)
     if opts["path"]:
         fail("usage: publish_feed.py [--check [PATH]] [--out PATH] [--url URL] "
              "[--awaiting-pairing] (payload on stdin)")
     path = Path(opts["out"] or DEFAULT_PATH)
-    return write(path, url, opts["awaiting"])
+    return write(path, url, opts["awaiting"], explicit_path)
 
 
 if __name__ == "__main__":

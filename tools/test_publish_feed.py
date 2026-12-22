@@ -108,9 +108,24 @@ class Writing(unittest.TestCase):
         _, out = run(["--out", str(self.path), "--url", "https://example.com/feed/index.txt"], ONE)
         self.assertIn("https://example.com/feed/index.txt", out)
 
-    def test_defaults_to_the_tindak_address(self):
+    def test_a_bare_run_reports_this_repository_s_address(self):
+        # With no path of its own named, the file is this repository's and so is the address.
+        here = os.getcwd()
+        with tempfile.TemporaryDirectory() as cwd:
+            try:
+                os.chdir(cwd)
+                _, out = run([], ONE)
+                self.assertIn(publish_feed.URL, out)
+                self.assertTrue(Path(publish_feed.DEFAULT_PATH).is_file())
+            finally:
+                os.chdir(here)
+
+    def test_another_repository_s_file_is_not_given_this_address(self):
+        # A file written for someone else's host used to report this repository's address, which
+        # sends the reader to a feed that is not theirs.
         _, out = run(["--out", str(self.path)], ONE)
-        self.assertIn(publish_feed.URL, out)
+        self.assertNotIn(publish_feed.URL, out)
+        self.assertIn("the address you serve it at", out)
 
     def test_accepts_the_equals_form_of_a_flag(self):
         _, out = run(["--out=" + str(self.path), "--url=https://example.com/x"], ONE)
