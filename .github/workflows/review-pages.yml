@@ -66,7 +66,8 @@ jobs:
         # The publisher's own tests run first, so a broken publisher cannot deploy.
         run: |
           python3 -m unittest source/tools/test_publish_feed.py
-          python3 source/tools/publish_feed.py --check source/pages-base/feed/index.txt
+          python3 source/tools/publish_feed.py --check source/pages-base/feed/index.txt \
+            --url https://vanipy.com/tindak/feed/index.txt
 
       - name: Start the site from the base kept in pages-base on main
         # The staging scripts expect a git checkout of this repo on a site

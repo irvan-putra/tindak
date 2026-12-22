@@ -13,7 +13,8 @@ use your own repository and your own host, and the phone keeps the only key.
 1. **An app on the phone that reads the format.** For a reminder or todo list, the tindak app
    (`com.vanipy.tindak`) reads it. For a different kind of document, that app has to exist and
    implement the reader; `app/src/main/java/com/vanipy/tindak/Crypto.java` and
-   `tools/encrypt_feed.py` are the two halves of the format, and both are small. tangkai's app
+   `tools/encrypt_feed.py` are the two halves of the format, and both are small. The list app is
+   released at <https://github.com/irvan-putra/tindak/releases>. tangkai's app
    is the same format carrying a different JSON document
    (<https://github.com/irvan-putra/tangkai>). tangkai also scaffolds that app for you:
    `tools/new_paired_app.py` copies it into a new repository under your package, label and feed
@@ -43,7 +44,20 @@ Two scripts and no keys:
 Both are stdlib plus `cryptography` for the Python one. Copy them into the other repository's
 `tools/` and run them from its root.
 
+Always pass `--out` and `--url`. With no arguments the publisher writes this repository's own
+path and names this repository's address, which are not yours.
+
 ## Steps
+
+Two things come first. The phone has to exist and show its public key, because the key is what
+the file is encrypted to; and the publisher needs `cryptography`:
+
+```sh
+pip install cryptography
+```
+
+The path in the commands is the file your deploy publishes, whatever directory that is:
+`pages-base/feed/index.txt` in this repository, `site/feed/index.txt` in the scaffold.
 
 ```sh
 # 1. in the other person's repository, with the two scripts in tools/
@@ -53,13 +67,20 @@ python3 tools/encrypt_feed.py "$PUBKEY_B64URL" < feed.json \
       --url https://example.com/feed/index.txt
 
 # 2. verify the committed file: one payload, nothing appended
-python3 tools/publish_feed.py --check pages-base/feed/index.txt
+#    --url is what makes the line it prints name your address; without it the script says
+#    "the address you serve it at" rather than guessing
+python3 tools/publish_feed.py --check pages-base/feed/index.txt \
+  --url https://example.com/feed/index.txt
 
 # 3. commit and push, then wait for the deploy
 git add pages-base/feed/index.txt && git commit -m 'feed: publish' && git push
 
 # 4. give the phone the address, and have it sync
 ```
+
+On the list app that is **Set up real feed** in the app menu: paste the address, tap **Sync
+now**. A different app has its own way to take the address; tangkai's scaffolded app has it on
+the pairing screen.
 
 Then make the deploy run the check before it publishes, so a plaintext file committed by
 mistake stops the deploy instead of being served. This repository does that in
@@ -97,6 +118,13 @@ expects. Two shapes are in use:
   current one. A Files page has the same exposure in a different host.
 - **Re-pairing breaks the old feed.** A new key on the phone needs a new publish before that
   phone can read anything, and it clears the copy it held.
+- **The wrong key looks like a broken feed.** A file encrypted to another phone's key cannot be
+  decrypted by this one, and the app reports a feed it cannot open rather than a wrong key. If
+  the address is right and the list stays empty, check that the payload was made from the key
+  this phone shows now.
+- **The wrong address looks like a broken feed too.** A 404, or a page that is HTML rather than
+  the file, comes back as a body that is not a payload. Fetch the address in a browser first:
+  it must show one line starting `IFW1.`.
 - **Size.** The reader refuses a body over 4 MiB rather than parsing it.
 - **The placeholder.** `IFW0.awaiting-pairing` is the only placeholder the app understands; it
   reads as "not published yet", not as an error.
