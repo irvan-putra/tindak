@@ -120,7 +120,9 @@ Keep plaintext feed files and private keys out of this repository.
 
 To publish for someone else's phone, in their own repository and on their own host, follow
 [docs/paired-feed-for-another-instinct.md](docs/paired-feed-for-another-instinct.md). It lists
-what they have to supply and the two scripts to copy.
+what they have to supply and the two scripts to copy. The app that reads the payload can be
+scaffolded from tangkai, which takes it from a JSON document to a signed APK:
+[docs/paired-app-for-another-instinct.md](https://github.com/irvan-putra/tangkai/blob/main/docs/paired-app-for-another-instinct.md).
 
 ### Where to publish it
 

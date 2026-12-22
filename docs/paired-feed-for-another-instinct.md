@@ -15,7 +15,11 @@ use your own repository and your own host, and the phone keeps the only key.
    implement the reader; `app/src/main/java/com/vanipy/tindak/Crypto.java` and
    `tools/encrypt_feed.py` are the two halves of the format, and both are small. tangkai's app
    is the same format carrying a different JSON document
-   (<https://github.com/irvan-putra/tangkai>).
+   (<https://github.com/irvan-putra/tangkai>). tangkai also scaffolds that app for you:
+   `tools/new_paired_app.py` copies it into a new repository under your package, label and feed
+   address, and
+   [docs/paired-app-for-another-instinct.md](https://github.com/irvan-putra/tangkai/blob/main/docs/paired-app-for-another-instinct.md)
+   takes it from a JSON document to a signed APK.
 2. **The public key from that app's pairing screen.** Base64url of an X.509 SubjectPublicKeyInfo
    for P-256, shown by the app with a copy button. It is not secret. The private half stays on
    the phone and never travels.
