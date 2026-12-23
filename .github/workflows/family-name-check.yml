@@ -25,9 +25,9 @@ jobs:
           name: compact-test-results
           path: |
             app/build/test-results/testDebugUnitTest/
-            /tmp/tindak-compact-row.png
-            /tmp/tindak-onecell-counter.png
-            /tmp/tindak-span-*.png
+            app/build/test-renders/tindak-compact-row.png
+            app/build/test-renders/tindak-onecell-counter.png
+            app/build/test-renders/tindak-span-*.png
           if-no-files-found: warn
       - name: Host naming and package checks
         run: |

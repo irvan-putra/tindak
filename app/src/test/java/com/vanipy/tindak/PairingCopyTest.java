@@ -84,7 +84,7 @@ public class PairingCopyTest {
         dv.layout(0, 0, dv.getMeasuredWidth(), dv.getMeasuredHeight());
         Bitmap b = Bitmap.createBitmap(dv.getMeasuredWidth(), dv.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
         dv.draw(new Canvas(b));
-        File out = new File("/tmp/cos-rekey-dialog.png");
+        File out = TestRenderFiles.outputFile("cos-rekey-dialog.png");
         try (FileOutputStream f = new FileOutputStream(out)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, f);
         }

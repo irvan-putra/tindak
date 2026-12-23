@@ -28,7 +28,7 @@ public class ReminderLinksTest {
    android.view.View row=adapter.getView(0,null,root);root.addView(row);
    root.measure(android.view.View.MeasureSpec.makeMeasureSpec(w,1073741824),android.view.View.MeasureSpec.makeMeasureSpec(600,1073741824));root.layout(0,0,w,600);
    android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(w,600,android.graphics.Bitmap.Config.ARGB_8888);root.draw(new android.graphics.Canvas(bmp));
-   try(java.io.FileOutputStream out=new java.io.FileOutputStream("/tmp/builtin-links-"+w+".png")){bmp.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}
+   try(java.io.FileOutputStream out=new java.io.FileOutputStream(TestRenderFiles.outputFile("builtin-links-"+w+".png"))){bmp.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}
    TextView note=row.findViewById(R.id.item_note);assertEquals(2,((Spanned)note.getText()).getSpans(0,note.length(),URLSpan.class).length);
   }
  }
