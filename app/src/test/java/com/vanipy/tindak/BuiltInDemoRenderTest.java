@@ -30,5 +30,5 @@ public class BuiltInDemoRenderTest {
   assertEquals(("https://files." + "instinct.com/" + "synthetic-real-test"),Prefs.realUrl(c));assertFalse(d.isShowing());assertEquals("",Prefs.demoUrl(c));assertFalse(Prefs.isPaired(c));
  }
  private void collect(View v,java.util.List<EditText> out){if(v instanceof EditText)out.add((EditText)v);if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)collect(((ViewGroup)v).getChildAt(i),out);}
- private void render(View v,String p)throws Exception{int w=390,h=844;v.measure(View.MeasureSpec.makeMeasureSpec(w,1073741824),View.MeasureSpec.makeMeasureSpec(h,1073741824));v.layout(0,0,w,h);Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));try(FileOutputStream f=new FileOutputStream(TestRenderFiles.outputFile(p))){b.compress(Bitmap.CompressFormat.PNG,100,f);}}}
+ private void render(View v,String p)throws Exception{int w=390,h=844;v.measure(View.MeasureSpec.makeMeasureSpec(w,1073741824),View.MeasureSpec.makeMeasureSpec(h,1073741824));v.layout(0,0,w,h);Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));try(FileOutputStream f=new FileOutputStream(TestRenderFiles.outputFile(p))){b.compress(Bitmap.CompressFormat.PNG,100,f);}}
 }

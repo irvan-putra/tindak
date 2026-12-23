@@ -43,5 +43,5 @@ public class DualFeedRenderTest {
         ((androidx.drawerlayout.widget.DrawerLayout)a.findViewById(R.id.drawerLayout)).openDrawer(androidx.core.view.GravityCompat.START,false);
         render(a.getWindow().getDecorView(),path);
     }
-    private void render(View v,String path)throws Exception {int w=390,h=844;v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));v.layout(0,0,w,h);Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));try(FileOutputStream f=new FileOutputStream(TestRenderFiles.outputFile(path))){b.compress(Bitmap.CompressFormat.PNG,100,f);}}}
+    private void render(View v,String path)throws Exception {int w=390,h=844;v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));v.layout(0,0,w,h);Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));try(FileOutputStream f=new FileOutputStream(TestRenderFiles.outputFile(path))){b.compress(Bitmap.CompressFormat.PNG,100,f);}}
 }
