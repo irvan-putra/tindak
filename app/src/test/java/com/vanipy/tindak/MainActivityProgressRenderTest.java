@@ -55,7 +55,7 @@ public class MainActivityProgressRenderTest {
         root.layout(0, 0, w, h);
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(b));
-        File out = new File(path);
+        File out = TestRenderFiles.outputFile(path);
         try (FileOutputStream f = new FileOutputStream(out)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, f);
         }
@@ -88,7 +88,7 @@ public class MainActivityProgressRenderTest {
         feedStage(a, "page", 42, 100);
         TextView lastSync = a.findViewById(R.id.lastSync);
         assertEquals("Syncing: loading feed page 42%", lastSync.getText().toString());
-        render(a, "/tmp/prog-feed-page.png");
+        render(a, "prog-feed-page.png");
     }
 
     @Test
@@ -97,10 +97,10 @@ public class MainActivityProgressRenderTest {
         feedStage(a, "data", 120 * 1024, 300 * 1024);
         TextView lastSync = a.findViewById(R.id.lastSync);
         assertEquals("Syncing: list data 120 KB / 300 KB (40%)", lastSync.getText().toString());
-        render(a, "/tmp/prog-feed-data-known.png");
+        render(a, "prog-feed-data-known.png");
         feedStage(a, "data", 84 * 1024, -1);
         assertEquals("Syncing: list data 84 KB", lastSync.getText().toString());
-        render(a, "/tmp/prog-feed-data-unknown.png");
+        render(a, "prog-feed-data-unknown.png");
     }
 
     @Test
@@ -113,7 +113,7 @@ public class MainActivityProgressRenderTest {
         // onDone restores the footer through refreshStatus(); mirror that here
         TextView lastSync = a.findViewById(R.id.lastSync);
         lastSync.setText(SyncStatusText.build(a, "Tap Sync now"));
-        render(a, "/tmp/prog-terminal.png");
+        render(a, "prog-terminal.png");
         assertEquals(View.GONE, sp.getVisibility());
     }
 }

@@ -15,6 +15,7 @@ android {
                 if (bundle) {
                     systemProperty 'robolectric.dependency.dir', rootProject.file(bundle).absolutePath
                 }
+                systemProperty 'tindak.test.render.dir', new File(project.buildDir, 'test-renders').absolutePath
             }
         }
     }

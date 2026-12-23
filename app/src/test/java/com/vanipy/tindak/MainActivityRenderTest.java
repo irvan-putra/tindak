@@ -45,7 +45,7 @@ public class MainActivityRenderTest {
 
     @Test
     public void renderInitialUi() throws Exception {
-        renderTo(a(), "/tmp/integ-main.png");
+        renderTo(a(), "integ-main.png");
     }
 
     @Test
@@ -59,7 +59,7 @@ public class MainActivityRenderTest {
         // list content applied 3h ago, last successful sync just now
         ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE)
                 .edit().putLong("feed_at", System.currentTimeMillis() - 3L * 3600 * 1000).commit();
-        renderTo(a(), "/tmp/integ-main-synced.png");
+        renderTo(a(), "integ-main-synced.png");
     }
 
     @Test
@@ -74,7 +74,7 @@ public class MainActivityRenderTest {
                 .putLong("check_at", now - 60000)
                 .putLong("check_attempt_at", now).putString("check_error", "timed out")
                 .commit();
-        renderTo(a(), "/tmp/integ-main-failed.png");
+        renderTo(a(), "integ-main-failed.png");
     }
 
     @Test
@@ -87,7 +87,7 @@ public class MainActivityRenderTest {
         ctx.getSharedPreferences("tindak_widget", android.content.Context.MODE_PRIVATE).edit()
                 .putString("feed", FEED_JSON).putString("feed_gen", "2026-11-13T02:00:00Z")
                 .putLong("feed_at", now - 3L * 3600 * 1000).commit();
-        renderTo(a(), "/tmp/integ-main-legacy.png");
+        renderTo(a(), "integ-main-legacy.png");
     }
 
     @Test
@@ -115,8 +115,8 @@ public class MainActivityRenderTest {
         Prefs.saveKeys(ctx, "test-private-key", "test-public-key");
         Prefs.saveFeed(ctx, FEED_JSON, "2026-11-13T02:00:00Z");
         Prefs.saveCheck(ctx);
-        assertWidgetListOnlyReadable(ctx, 1000, "/tmp/integ-widget-listonly.png");
-        assertWidgetListOnlyReadable(ctx, 500, "/tmp/integ-widget-listonly-narrow.png");
+        assertWidgetListOnlyReadable(ctx, 1000, "integ-widget-listonly.png");
+        assertWidgetListOnlyReadable(ctx, 500, "integ-widget-listonly-narrow.png");
     }
 
     @Test
@@ -237,7 +237,7 @@ public class MainActivityRenderTest {
         v.layout(0, 0, w, v.getMeasuredHeight());
         Bitmap b = Bitmap.createBitmap(w, v.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
         v.draw(new Canvas(b));
-        File out = new File(path);
+        File out = TestRenderFiles.outputFile(path);
         try (FileOutputStream f = new FileOutputStream(out)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, f);
         }
@@ -256,7 +256,7 @@ public class MainActivityRenderTest {
         root.layout(0, 0, w, h);
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(b));
-        File out = new File(path);
+        File out = TestRenderFiles.outputFile(path);
         try (FileOutputStream f = new FileOutputStream(out)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, f);
         }

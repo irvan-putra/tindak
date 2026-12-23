@@ -22,7 +22,7 @@ jobs:
         with:
           name: builtin-demo-evidence
           path: |
-            /tmp/builtin-*.png
-            /tmp/dual-*.png
+            app/build/test-renders/builtin-*.png
+            app/build/test-renders/dual-*.png
             app/build/test-results/testDebugUnitTest/
           if-no-files-found: error

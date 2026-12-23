@@ -25,10 +25,10 @@ jobs:
           name: compact-test-results
           path: |
             app/build/test-results/testDebugUnitTest/
-            /tmp/tindak-compact-row.png
-            /tmp/tindak-onecell-counter.png
-            /tmp/tindak-span-*.png
-            /tmp/dual-*.png
+            app/build/test-renders/tindak-compact-row.png
+            app/build/test-renders/tindak-onecell-counter.png
+            app/build/test-renders/tindak-span-*.png
+            app/build/test-renders/dual-*.png
           if-no-files-found: warn
       - name: Build debug-only host fixture (not a signed public release)
         run: ./gradlew assembleDebug --no-daemon

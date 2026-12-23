@@ -47,7 +47,7 @@ public class WidgetCompactTest {
         assertEquals(1,note.getMaxLines());
         row.measure(View.MeasureSpec.makeMeasureSpec(360,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
         System.out.println("compact metrics title="+title.getMeasuredHeight()+" note="+note.getMeasuredHeight()+" titleSize="+title.getTextSize()+" noteSize="+note.getTextSize());
-        render(row,"/tmp/tindak-compact-row.png",360,row.getMeasuredHeight());
+        render(row,"tindak-compact-row.png",360,row.getMeasuredHeight());
         assertTrue("compact row measured="+row.getMeasuredHeight()+"px density="+c.getResources().getDisplayMetrics().density+" scaled="+c.getResources().getDisplayMetrics().scaledDensity, row.getMeasuredHeight()<=40*c.getResources().getDisplayMetrics().density);
         opts.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,180);
         AppWidgetManager.getInstance(c).updateAppWidgetOptions(id,opts);
@@ -72,7 +72,7 @@ public class WidgetCompactTest {
         assertNotNull(v.findViewById(R.id.widget_summary_root));
         assertNotNull(v.findViewById(R.id.widget_summary_count));
         ((TextView)v.findViewById(R.id.widget_summary_count)).setText("6");
-        render(v,"/tmp/tindak-onecell-counter.png",64,64);
+        render(v,"tindak-onecell-counter.png",64,64);
     }
     @Test public void allThirtySpansKeepOneColumnCountersAndWiderLists() {
         Context c=RuntimeEnvironment.getApplication();
@@ -83,7 +83,7 @@ public class WidgetCompactTest {
             if(width<100) {
                 View v=new android.widget.RemoteViews(c.getPackageName(),R.layout.widget_summary).apply(c,new FrameLayout(c));
                 ((TextView)v.findViewById(R.id.widget_summary_count)).setText("6");
-                render(v,"/tmp/tindak-span-"+columns+"x"+rows+".png",width,height);
+                render(v,"tindak-span-"+columns+"x"+rows+".png",width,height);
                 View count=v.findViewById(R.id.widget_summary_count);
                 assertEquals(48,count.getWidth());
                 assertEquals(48,count.getHeight());
@@ -97,7 +97,7 @@ public class WidgetCompactTest {
         view.layout(0,0,w,h);
         android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
         view.draw(new android.graphics.Canvas(b));
-        try(java.io.FileOutputStream out=new java.io.FileOutputStream(path)) {
+        try(java.io.FileOutputStream out=new java.io.FileOutputStream(TestRenderFiles.outputFile(path))) {
             b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);
         } catch(java.io.IOException e) { throw new RuntimeException(e); }
     }
