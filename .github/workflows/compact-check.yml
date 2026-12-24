@@ -1,6 +1,10 @@
 name: compact-widget-check
 on:
   workflow_dispatch:
+  # Every push to main runs the whole unit-test suite, and the coverage gate with it: a gate
+  # nothing runs on a push is decorative.
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -19,6 +23,8 @@ jobs:
           key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
       - name: Verify compact and existing RemoteViews
         run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Coverage gate
+        run: ./gradlew :app:jacocoTestCoverageVerification --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
