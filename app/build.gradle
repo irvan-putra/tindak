@@ -60,7 +60,7 @@ dependencies {
 }
 
 jacoco {
-    toolVersion = '0.8.12'
+    toolVersion = '0.8.16'
 }
 
 // The measured classes are the ones the debug unit tests run against. Ask the task that writes
