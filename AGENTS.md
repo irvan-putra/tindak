@@ -40,15 +40,16 @@ python3 -m unittest discover -s tools/dc_relay -p 'test_*.py'
 What CI actually runs, which is less than the list above:
 
 - **On every push to `main`:** `patuh-gate.yml` (family consistency on the pushed tree) and
-  nothing else.
+  `compact-widget-check` (the app's unit suite and its 100% coverage gate).
 - **On a push that touches the site folders:** `review-pages.yml` stages and deploys the site
   and runs the publisher's `--check`; `task-web-checks.yml` runs the task page model test.
 - **Manual dispatch only:** `builtin-demo-check`, `compact-check`, `family-name-check` (full
   unit suite plus the verifier test), `family-smoke`, `render-check`, `upgrade-proof`,
   `key-backup`, and `release`.
 
-So the app's unit suite is not a push gate. Run `./gradlew testDebugUnitTest` yourself before
-pushing a change to `app/`, and say in the report that it passed.
+So a change to `app/` that lowers coverage, or breaks a test, fails the push after the fact
+rather than before it. Run `./gradlew testDebugUnitTest` yourself first anyway, and say in the
+report that it passed.
 
 ## The release path
 

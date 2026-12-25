@@ -98,8 +98,9 @@ tasks.register('jacocoTestReport', JacocoReport) {
 }
 
 // The gate: every line and every branch of the app's own code, with no exclusions and no ignore
-// list. It is defined at 1.0 before the suite reaches it, so the gap is visible in a build rather
-// than in somebody's terminal, and it fails until the tests catch up.
+// list. It was defined at 1.0 before the suite reached it, so the gap showed up in a build rather
+// than in somebody's terminal; the suite reached it on 2026-12-25. Keep it here, and close a gap
+// with tests, or by restructuring code a test cannot reach, never with an exclusion.
 tasks.register('jacocoTestCoverageVerification', JacocoCoverageVerification) {
     dependsOn 'testDebugUnitTest'
     classDirectories.setFrom(appClasses())
