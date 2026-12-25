@@ -210,7 +210,7 @@ public class SyncEngine {
 
     private static final int MAX_BODY = 4 * 1024 * 1024;
 
-    private static boolean expectedHost(String feedHost, String host) {
+    static boolean expectedHost(String feedHost, String host) {
         // The feed's own host, plus the Files origins: api.instinct.com is part of the
         // Files viewer's own flow (the public page mints its content lease there), and
         // blocking it leaves the page without content - that was the v0.1 "payload not
@@ -220,7 +220,7 @@ public class SyncEngine {
                 || (host != null && host.endsWith(".instinctusercontent.com"));
     }
 
-    private static WebResourceResponse fetch(Context context, String url, String feedHost, CookieManager cm,
+    static WebResourceResponse fetch(Context context, String url, String feedHost, CookieManager cm,
                                              String[] found, Handler main, Callback cb,
                                              boolean[] finished) throws Exception {
         String current = url;
@@ -333,7 +333,7 @@ public class SyncEngine {
         return res;
     }
 
-    private static void finish(WebView web, boolean[] finished, String[] found, Context context, Callback cb, String notFoundMsg) {
+    static void finish(WebView web, boolean[] finished, String[] found, Context context, Callback cb, String notFoundMsg) {
         if (finished[0]) return;
         finished[0] = true;
         web.stopLoading();
