@@ -31,8 +31,8 @@ public class MainActivity extends Activity {
     // Operation guard: each new sync bumps its generation, so late callbacks
     // queued from a previous sync are dropped, and a terminal status can never
     // be overwritten by a late progress event.
-    private int syncGen = 0;
-    private boolean syncRunning = false;
+    int syncGen = 0;
+    boolean syncRunning = false;
     private boolean syncDataStarted = false;
     // Background syncs write prefs in this process; refresh the visible UI on change.
     private final SharedPreferences.OnSharedPreferenceChangeListener syncPrefsListener =
@@ -286,44 +286,59 @@ public class MainActivity extends Activity {
         ProgressBar bar = findViewById(R.id.syncProgress);
         bar.setVisibility(View.VISIBLE);
         bar.setIndeterminate(true);
-        SyncEngine.run(this, new SyncEngine.Callback() {
-            @Override public void onDone(boolean ok, String message) {
-                if (gen != syncGen) return; // stale operation
-                syncRunning = false;
-                syncNow.setEnabled(true); // re-enabled on every terminal path
-                bar.setVisibility(View.GONE);
-                swipeRefresh.setRefreshing(false);
-                reload();
-                refreshStatus();
-                Toast.makeText(MainActivity.this, ok ? "Synced" : message, Toast.LENGTH_LONG).show();
-                WidgetProvider.refreshAll(MainActivity.this);
-            }
-            @Override public void onProgress(String stage, long done, long total) {
-                if (gen != syncGen || !syncRunning) return; // late event after terminal
-                // Two DISTINCT stages, never merged into an invented overall percent:
-                // "page" = the viewer page's own load percent; "data" = the actual
-                // list-payload bytes. Once real data flows, late page events are
-                // ignored so the WebView's percent cannot overwrite the real bytes.
-                if ("page".equals(stage)) {
-                    if (syncDataStarted) return;
+        SyncEngine.run(this, new SyncCallbacks(gen));
+    }
+
+    /**
+     * One sync's callbacks. A newer sync bumps the generation, which retires
+     * these: a late answer from a sync the user already replaced can neither
+     * re-enable the button nor overwrite the terminal status.
+     */
+    final class SyncCallbacks implements SyncEngine.Callback {
+        private final int gen;
+
+        SyncCallbacks(int gen) {
+            this.gen = gen;
+        }
+
+        @Override public void onDone(boolean ok, String message) {
+            if (gen != syncGen) return; // stale operation
+            syncRunning = false;
+            syncNow.setEnabled(true); // re-enabled on every terminal path
+            findViewById(R.id.syncProgress).setVisibility(View.GONE);
+            swipeRefresh.setRefreshing(false);
+            reload();
+            refreshStatus();
+            Toast.makeText(MainActivity.this, ok ? "Synced" : message, Toast.LENGTH_LONG).show();
+            WidgetProvider.refreshAll(MainActivity.this);
+        }
+
+        @Override public void onProgress(String stage, long done, long total) {
+            if (gen != syncGen || !syncRunning) return; // late event after terminal
+            ProgressBar bar = findViewById(R.id.syncProgress);
+            // Two DISTINCT stages, never merged into an invented overall percent:
+            // "page" = the viewer page's own load percent; "data" = the actual
+            // list-payload bytes. Once real data flows, late page events are
+            // ignored so the WebView's percent cannot overwrite the real bytes.
+            if ("page".equals(stage)) {
+                if (syncDataStarted) return;
+                bar.setIndeterminate(false);
+                bar.setProgress((int) done);
+                lastSync.setText("Syncing: loading feed page " + done + "%");
+            } else {
+                syncDataStarted = true;
+                if (total > 0) {
+                    int pct = (int) (done * 100 / total);
                     bar.setIndeterminate(false);
-                    bar.setProgress((int) done);
-                    lastSync.setText("Syncing: loading feed page " + done + "%");
+                    bar.setProgress(pct);
+                    lastSync.setText("Syncing: list data " + Format.mb(done)
+                            + " / " + Format.mb(total) + " (" + pct + "%)");
                 } else {
-                    syncDataStarted = true;
-                    if (total > 0) {
-                        int pct = (int) (done * 100 / total);
-                        bar.setIndeterminate(false);
-                        bar.setProgress(pct);
-                        lastSync.setText("Syncing: list data " + Format.mb(done)
-                                + " / " + Format.mb(total) + " (" + pct + "%)");
-                    } else {
-                        bar.setIndeterminate(true); // honest unknown total: bytes only
-                        lastSync.setText("Syncing: list data " + Format.mb(done));
-                    }
+                    bar.setIndeterminate(true); // honest unknown total: bytes only
+                    lastSync.setText("Syncing: list data " + Format.mb(done));
                 }
             }
-        });
+        }
     }
 
     private void reload() {
