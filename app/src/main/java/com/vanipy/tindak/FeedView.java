@@ -36,10 +36,10 @@ public final class FeedView {
         }
     }
 
-    /** Flat items only (widget). */
+    /** Flat items only (widget): rows() without headers yields items and nothing else. */
     public static List<FeedParser.Item> items(FeedParser.Feed feed) {
         List<FeedParser.Item> out = new ArrayList<>();
-        for (Object o : rows(feed, false)) if (o instanceof FeedParser.Item) out.add((FeedParser.Item) o);
+        for (Object o : rows(feed, false)) out.add((FeedParser.Item) o);
         return out;
     }
 
@@ -63,7 +63,7 @@ public final class FeedView {
                 keep.add(it);
             }
             if (keep.isEmpty()) continue;
-            if (headers && sec.title != null && !sec.title.trim().isEmpty()) {
+            if (headers && !sec.title.trim().isEmpty()) {
                 String title = sec.title.trim();
                 out.add(new Header(title, keep.size(), collapsed.contains(title)));
                 if (collapsed.contains(title)) continue;

@@ -99,4 +99,27 @@ public class FeedViewTest {
         for (Object o : rows) if ("Open one".equals(((FeedParser.Item) o).title)) seen++;
         assertEquals(1, seen);
     }
+
+    @Test public void anItemWithNoIdAndABlankTitleIsStillShown() throws Exception {
+        FeedParser.Feed feed = FeedParser.parse("{\"sections\":[{\"items\":[{\"id\":\"\",\"title\":\"One\"}]}]}");
+        // the section has no title at all: its rows appear without a header
+        assertEquals(1, FeedView.rows(feed, true).size());
+        FeedParser.Feed blank = FeedParser.parse("{\"sections\":[{\"title\":\"   \",\"items\":"
+                + "[{\"title\":\"no id\"},{\"title\":\"no id either\"}]}]}");
+        assertEquals(2, FeedView.items(blank).size());
+    }
+
+    @Test public void anItemWithoutAnyIdIsNotTreatedAsASeenDuplicate() {
+        FeedParser.Item first = new FeedParser.Item();
+        first.title = "no id at all";
+        FeedParser.Item second = new FeedParser.Item();
+        second.title = "still no id";
+        FeedParser.Section section = new FeedParser.Section();
+        section.title = "Today";
+        section.items.add(first);
+        section.items.add(second);
+        FeedParser.Feed feed = new FeedParser.Feed();
+        feed.sections.add(section);
+        assertEquals(2, FeedView.items(feed).size());
+    }
 }

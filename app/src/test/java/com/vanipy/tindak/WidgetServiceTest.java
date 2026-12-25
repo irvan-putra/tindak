@@ -168,4 +168,15 @@ public class WidgetServiceTest {
         assertNull(f.getViewAt(0));
         f.onDestroy();
     }
+
+    @Test
+    public void aRowWithNoNoteOrTagHidesBothLines() {
+        FeedParser.Item item = new FeedParser.Item();
+        item.title = "Bare row";
+        item.note = null;
+        item.category = null;
+        View row = WidgetService.itemView(c, item, true).apply(c, new FrameLayout(c));
+        assertEquals(View.GONE, row.findViewById(R.id.item_note).getVisibility());
+        assertEquals(View.GONE, row.findViewById(R.id.item_tag).getVisibility());
+    }
 }

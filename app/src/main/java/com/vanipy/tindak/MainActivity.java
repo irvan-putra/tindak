@@ -94,7 +94,8 @@ public class MainActivity extends Activity {
         EditText feedUrlInput = findViewById(R.id.feedUrlInput);
         // The feed-address field only matters on public builds with no built-in address;
         // hide it where build config already provides one so behavior stays unambiguous.
-        boolean unconfigured = !Prefs.dualConfigured(this) && (SyncEngine.FEED_URL == null || SyncEngine.FEED_URL.isEmpty());
+        // FEED_URL is a build-time string, never null: empty means "this build has none".
+        boolean unconfigured = !Prefs.dualConfigured(this) && SyncEngine.FEED_URL.isEmpty();
         feedUrlInput.setVisibility(unconfigured ? View.VISIBLE : View.GONE);
         findViewById(R.id.saveFeedUrl).setVisibility(unconfigured ? View.VISIBLE : View.GONE);
         feedUrlInput.setText(Prefs.feedUrl(this));
@@ -120,7 +121,7 @@ public class MainActivity extends Activity {
         Prefs.get(this).registerOnSharedPreferenceChangeListener(syncPrefsListener);
         if (Prefs.isDemo(this) || Prefs.isPaired(this)) showList(); else showPairing();
         refreshStatus();
-        if (getIntent() != null && getIntent().getBooleanExtra("sync", false) && Prefs.isPaired(this)) {
+        if (getIntent().getBooleanExtra("sync", false) && Prefs.isPaired(this)) {
             getIntent().removeExtra("sync");
             sync();
         }

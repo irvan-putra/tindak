@@ -94,4 +94,15 @@ public class FeedAddressTest {
         assertEquals("AWAITING", SyncEngine.payloadIn("IFW0.awaiting-pairing"));
         assertEquals("AWAITING", SyncEngine.payloadIn("<p>IFW0.awaiting-pairing</p>"));
     }
+
+    @Test
+    public void otherQueryParamsSurviveThePinBeingDropped() {
+        assertEquals("https://example.org/feed.txt?a=1&b=2",
+                SyncEngine.canonicalFeedUrl("https://example.org/feed.txt?preview=x&a=1&&b=2"));
+        assertEquals("https://example.org/feed.txt?flag",
+                SyncEngine.canonicalFeedUrl("https://example.org/feed.txt?flag"));
+        assertEquals("https://example.org/feed.txt", SyncEngine.canonicalFeedUrl("https://example.org/feed.txt?preview=x"));
+        assertEquals("https://example.org/feed.txt#top", SyncEngine.canonicalFeedUrl("https://example.org/feed.txt#top"));
+        assertEquals("https://example.org/feed.txt", SyncEngine.canonicalFeedUrl("https://example.org/feed.txt"));
+    }
 }

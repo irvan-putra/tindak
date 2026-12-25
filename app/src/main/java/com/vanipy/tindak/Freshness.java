@@ -4,6 +4,8 @@ import java.time.OffsetDateTime;
 
 /** Feed freshness comparison on parsed epoch instants, not raw strings. JVM-testable. */
 public class Freshness {
+    private Freshness() { }
+
     public enum Result { NEWER, SAME, OLDER, UNKNOWN }
 
     public static long parseEpoch(String iso) throws Exception {

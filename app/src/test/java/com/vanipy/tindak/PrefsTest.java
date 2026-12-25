@@ -253,4 +253,15 @@ public class PrefsTest {
         assertEquals("", Prefs.demoUrl(c));
         assertFalse(Prefs.builtInDemo(c));
     }
+
+    @Test
+    public void theModeSwitchRefusesEachIncompleteSetup() {
+        // Two feeds are needed for a switch; the guard names each missing half.
+        Prefs.configureFeeds(c, "", DEMO, false);
+        assertFalse("no real address", Prefs.setDemo(c, true));
+        Prefs.configureFeeds(c, REAL, "", false);
+        assertFalse("no demo address", Prefs.setDemo(c, true));
+        Prefs.configureFeeds(c, REAL, DEMO, false);
+        assertTrue(Prefs.setDemo(c, true));
+    }
 }
