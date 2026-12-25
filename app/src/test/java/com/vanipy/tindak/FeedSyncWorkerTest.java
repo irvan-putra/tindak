@@ -65,7 +65,11 @@ public class FeedSyncWorkerTest {
     public void aSyncThatReportsSuccessEndsTheWork() throws Exception {
         Prefs.saveKeys(c, "priv", "pub");
         Prefs.ensureBuiltInDemo(c);
-        Prefs.setDemo(c, true); // the bundled demo answers without a network
+        // A configured phone in demo mode: the bundled demo answers without a
+        // network, and the sync reports success rather than a retry.
+        Prefs.configureFeeds(c, "https://example.org/feed.txt", "https://example.org/demo.txt", false);
+        Prefs.ensureBuiltInDemo(c);
+        Prefs.setDemo(c, true);
         assertEquals(ListenableWorker.Result.success(), FeedSyncWorker.runSync(c, 5, TimeUnit.SECONDS));
     }
 

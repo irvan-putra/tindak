@@ -370,6 +370,16 @@ public class MainActivityTest {
     }
 
     @Test
+    public void aPhoneThatAlreadyHasAnAddressDoesNotAskForOne() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.saveFeedUrl(c, "https://example.org/feed.txt");
+        MainActivity a = activity();
+        assertEquals("the field is only for a phone with no address at all",
+                View.GONE, a.findViewById(R.id.feedUrlInput).getVisibility());
+        assertEquals(View.GONE, a.findViewById(R.id.saveFeedUrl).getVisibility());
+    }
+
+    @Test
     public void aTypedAddressMustBeHttps() {
         MainActivity a = activity();
         EditText input = a.findViewById(R.id.feedUrlInput);
@@ -542,6 +552,27 @@ public class MainActivityTest {
         MainActivity a = Robolectric.buildActivity(MainActivity.class, intent).setup().get();
         assertEquals("Synced", ShadowToast.getTextOfLatestToast());
         assertFalse("the request is consumed once", a.getIntent().hasExtra("sync"));
+    }
+
+    @Test
+    public void anIntentThatAsksForASyncDoesNothingOnAnUnpairedPhone() {
+        Intent intent = new Intent(c, MainActivity.class).putExtra("sync", true);
+        MainActivity a = Robolectric.buildActivity(MainActivity.class, intent).setup().get();
+        assertEquals("no sync without a key", View.VISIBLE, a.findViewById(R.id.pairingPane).getVisibility());
+        assertNull(ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
+    public void aPairedPhoneReturnsToItsRealListFromTheDemo() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.ensureBuiltInDemo(c);
+        Prefs.setDemo(c, true);
+        MainActivity a = activity();
+        assertEquals("Back to real feed", ((TextView) a.findViewById(R.id.demoMode)).getText().toString());
+        a.findViewById(R.id.demoMode).performClick();
+        clickButton(ShadowAlertDialog.getLatestAlertDialog(), AlertDialog.BUTTON_POSITIVE);
+        assertFalse(Prefs.isDemo(a));
+        assertEquals("the paired list comes back", View.VISIBLE, a.findViewById(R.id.syncNow).getVisibility());
     }
 
     @Test

@@ -333,6 +333,23 @@ public class SyncEngineTest {
     }
 
     @Test
+    public void aSubresourceThatCannotBeReadFallsBackToTheWebView() {
+        assertNull("a refused connection is not a reason to fail the sync",
+                SyncEngine.fetchOrLetTheWebView("https://127.0.0.1:1/x", c, "127.0.0.1",
+                        CookieManager.getInstance(), new String[]{null}, null, null, new boolean[]{false}));
+    }
+
+    @Test
+    public void aSubresourceThatCanBeReadIsHandedToThePage() throws Exception {
+        handler = request -> FakeFeedServer.reply(200, "text/plain", PAYLOAD, Collections.emptyMap());
+        String[] found = {null};
+        WebResourceResponse res = SyncEngine.fetchOrLetTheWebView(base + "/feed.txt", c, "127.0.0.1",
+                CookieManager.getInstance(), found, null, null, new boolean[]{false});
+        assertNotNull(res);
+        assertEquals(BARE_PAYLOAD, found[0]);
+    }
+
+    @Test
     public void theFeedHostAndTheFilesOriginsAreTheOnlyOnesTrusted() {
         assertTrue(SyncEngine.expectedHost("files.example.test", "files.example.test"));
         assertTrue(SyncEngine.expectedHost("files.example.test", "FILES.EXAMPLE.TEST"));
@@ -379,6 +396,7 @@ public class SyncEngineTest {
         // a second address on the feed host is not the payload file
         assertNull(client.shouldInterceptRequest(RecordingWebView.last,
                 request("GET", "https://127.0.0.1:1/other.txt")));
+        assertTrue(SyncEngine.isStaticFeed(SyncEngine.effectiveFeedUrl(c)));
     }
 
     @Test
@@ -588,6 +606,42 @@ public class SyncEngineTest {
         assertEquals(List.of("false could not decrypt feed (paired with the right key?)"), done);
         assertEquals("sync failed: IllegalArgumentException", Prefs.status(c));
         assertEquals("decrypt failed: IllegalArgumentException", Prefs.checkError(c));
+    }
+
+    @Test
+    public void anUnchangedFeedKeepsAPayloadThePageAlreadyHas() throws Exception {
+        String url = base + "/feed.txt";
+        FetchCache.save(c, url, "\"v1\"", PAYLOAD.getBytes(StandardCharsets.UTF_8), BARE_PAYLOAD);
+        handler = request -> FakeFeedServer.reply(304, "text/plain", (String) null, Collections.emptyMap());
+        String[] found = {"IFW1.AlreadyFoundEarlierInThisSync0000000000"};
+        WebResourceResponse res = SyncEngine.fetch(c, url, "127.0.0.1", CookieManager.getInstance(), found,
+                null, null, new boolean[]{false});
+        assertEquals("the payload this sync already has wins", "IFW1.AlreadyFoundEarlierInThisSync0000000000", found[0]);
+        assertEquals("the cached body is what the page receives", PAYLOAD, readAll(res.getData()));
+    }
+
+    @Test
+    public void anUnchangedFeedWithAPlainContentTypeNeedsNoTrim() throws Exception {
+        String url = base + "/feed.txt";
+        FetchCache.save(c, url, "\"v1\"", PAYLOAD.getBytes(StandardCharsets.UTF_8), BARE_PAYLOAD);
+        handler = request -> FakeFeedServer.reply(304, "text/plain", (String) null, Collections.emptyMap());
+        WebResourceResponse res = SyncEngine.fetch(c, url, "127.0.0.1", CookieManager.getInstance(),
+                new String[]{null}, null, null, new boolean[]{false});
+        assertEquals("text/plain", res.getMimeType());
+    }
+
+    @Test
+    public void aSyntheticListIsTheOneDemoModeAccepts() {
+        Prefs.saveKeys(c, fixture.getProperty("private_key"), "pub");
+        Prefs.ensureBuiltInDemo(c);
+        Prefs.setDemo(c, true);
+        assertTrue("the phone is in demo mode", Prefs.isDemo(c));
+        List<String> done = new CopyOnWriteArrayList<>();
+        SyncEngine.finish(new WebView(c), new boolean[]{false},
+                new String[]{fixture.getProperty("demo_payload")}, Prefs.captureFeed(c),
+                (ok, m) -> done.add(ok + " " + m), "payload not found on page");
+        assertEquals(List.of("true synced"), done);
+        assertEquals(fixture.getProperty("demo_plaintext"), Prefs.feed(c));
     }
 
     @Test
