@@ -69,4 +69,34 @@ public class FeedViewTest {
         assertFalse(FeedView.isFinished(null));
         assertTrue(FeedView.isFinished(" Completed "));
     }
+
+    @Test public void rowsWithoutHeadersKeepEveryActiveItem() throws Exception {
+        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), false);
+        for (Object o : rows) assertTrue(o instanceof FeedParser.Item);
+        assertEquals("two active unique items, no headers", 2, rows.size());
+    }
+
+    @Test public void itemsWithNoIdAreNeverTreatedAsDuplicates() throws Exception {
+        // A feed may omit ids; two id-less rows are two different rows.
+        FeedParser.Feed feed = FeedParser.parse("{\"sections\":[{\"title\":\"Today\",\"items\":["
+                + "{\"title\":\"first\"},{\"id\":\"\",\"title\":\"second\"}]}]}");
+        assertEquals(2, FeedView.rows(feed, false).size());
+    }
+
+    @Test public void aGroupWithABlankTitleHasNoHeaderButKeepsItsRows() throws Exception {
+        FeedParser.Feed feed = FeedParser.parse("{\"sections\":["
+                + "{\"title\":\"   \",\"items\":[{\"id\":\"a\",\"title\":\"One\"}]},"
+                + "{\"title\":\"Today\",\"items\":[{\"id\":\"b\",\"title\":\"Two\"}]}]}");
+        List<Object> rows = FeedView.rows(feed, true);
+        assertEquals(3, rows.size());
+        assertTrue(rows.get(0) instanceof FeedParser.Item);
+        assertEquals("Today", ((FeedView.Header) rows.get(1)).title);
+    }
+
+    @Test public void aRepeatedIdIsShownOnceEvenAcrossGroups() throws Exception {
+        List<Object> rows = FeedView.rows(FeedParser.parse(JSON), false);
+        int seen = 0;
+        for (Object o : rows) if ("Open one".equals(((FeedParser.Item) o).title)) seen++;
+        assertEquals(1, seen);
+    }
 }

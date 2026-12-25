@@ -37,4 +37,32 @@ public class ReminderLinksTest {
   ReminderLinks.apply(v,"No link here. javascript:alert(1) intent:unsafe file:/private tel:123");
   assertEquals(0,((Spanned)v.getText()).getSpans(0,v.length(),URLSpan.class).length);
  }
+
+ @Test public void nothingToLinkLeavesAnEmptyTextView(){
+  TextView v=new TextView(RuntimeEnvironment.getApplication());
+  ReminderLinks.apply(v,null);
+  assertEquals("",v.getText().toString());
+  assertTrue(v.isTextSelectable());
+  ReminderLinks.apply(v,"");
+  assertEquals(0,((Spanned)v.getText()).getSpans(0,v.length(),URLSpan.class).length);
+ }
+ @Test public void aMailtoAddressIsNotTurnedIntoALink(){
+  // Linkify finds addresses and bare domains too; only http(s) may become
+  // tappable, so a reminder cannot open a dialer or a mail composer.
+  TextView v=new TextView(RuntimeEnvironment.getApplication());
+  ReminderLinks.apply(v,"write to someone@example.org or visit example.org");
+  URLSpan[] spans=((Spanned)v.getText()).getSpans(0,v.length(),URLSpan.class);
+  assertEquals(1,spans.length);
+  assertTrue(spans[0].getURL().startsWith("http"));
+ }
+ @Test public void aLinkWithNoBrowserSaysSoInsteadOfCrashing(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();
+  org.robolectric.shadows.ShadowApplication app=Shadows.shadowOf(RuntimeEnvironment.getApplication());
+  app.checkActivities(true); // no browser is installed on this device
+  TextView v=new TextView(a);
+  ReminderLinks.apply(v,"Fictional ticket https://example.org/ticket/1");
+  URLSpan[] spans=((Spanned)v.getText()).getSpans(0,v.length(),URLSpan.class);
+  spans[0].onClick(v);
+  assertEquals("No browser available for this link",org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+ }
 }
