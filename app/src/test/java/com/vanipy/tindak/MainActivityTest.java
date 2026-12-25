@@ -83,6 +83,15 @@ public class MainActivityTest {
     }
 
     @Test
+    public void aLongPressOnARowOpensTheMenu() {
+        MainActivity a = activity();
+        ListView list = a.findViewById(R.id.list);
+        assertNotNull("the list carries the menu fallback", list.getOnItemLongClickListener());
+        assertTrue(list.getOnItemLongClickListener().onItemLongClick(list, list, 0, 0));
+        assertNotNull(a.findViewById(R.id.drawerLayout));
+    }
+
+    @Test
     public void theMenuIsAlsoATalkBackAction() {
         MainActivity a = activity();
         DrawerLayout drawer = a.findViewById(R.id.drawerLayout);
@@ -264,6 +273,20 @@ public class MainActivityTest {
     }
 
     @Test
+    public void aPhoneThatCannotMakeAKeySaysSoInsteadOfCrashing() {
+        String real = Crypto.keyAlgorithm;
+        Crypto.keyAlgorithm = "NOT-A-KEY-ALGORITHM"; // no provider has this one
+        try {
+            MainActivity a = activity();
+            a.findViewById(R.id.generateKey).performClick();
+            assertEquals("Key generation failed", ShadowToast.getTextOfLatestToast());
+            assertFalse("no half-written key", Prefs.isPaired(a));
+        } finally {
+            Crypto.keyAlgorithm = real;
+        }
+    }
+
+    @Test
     public void thePairingPaneComesBackFromTheMenu() {
         Prefs.saveKeys(c, "priv", "pub");
         MainActivity a = activity();
@@ -437,6 +460,63 @@ public class MainActivityTest {
         assertEquals(View.GONE, recycledRow.findViewById(R.id.item_when).getVisibility());
         assertEquals(View.GONE, recycledRow.findViewById(R.id.item_note).getVisibility());
         assertEquals(View.GONE, recycledRow.findViewById(R.id.item_tag).getVisibility());
+    }
+
+    @Test
+    public void aFinishedRowIsLabelledAndAnEmptyNoteHasNoLine() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.saveFeed(c, "{\"sections\":[{\"title\":\"Today\",\"items\":["
+                + "{\"id\":\"i1\",\"title\":\"Canceled one\",\"status\":\"canceled\"}]}]}",
+                "2026-12-25T05:00:00Z");
+        MainActivity a = activity();
+        MainActivity.FeedAdapter adapter = (MainActivity.FeedAdapter) ((ListView) a.findViewById(R.id.list)).getAdapter();
+        // finished rows are hidden from the list, so a row is built by hand to
+        // prove the label a finished row would carry
+        FeedParser.Item item = new FeedParser.Item();
+        item.title = "Canceled one";
+        item.status = "canceled";
+        item.note = null;
+        item.category = null;
+        adapter.setRows(new ArrayList<>(List.of(item)));
+        View row = adapter.getView(0, null, a.findViewById(R.id.list));
+        assertEquals("Canceled one  (canceled)",
+                ((TextView) row.findViewById(R.id.item_title)).getText().toString());
+        assertEquals(View.GONE, row.findViewById(R.id.item_note).getVisibility());
+        assertEquals(View.GONE, row.findViewById(R.id.item_tag).getVisibility());
+        assertEquals(View.GONE, row.findViewById(R.id.item_when).getVisibility());
+    }
+
+    @Test
+    public void aCollapsedGroupDrawsTheFoldedMarker() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.saveFeed(c, FEED, "2026-12-25T05:00:00Z");
+        Prefs.toggleCollapsed(c, "Today");
+        MainActivity a = activity();
+        MainActivity.FeedAdapter adapter = (MainActivity.FeedAdapter) ((ListView) a.findViewById(R.id.list)).getAdapter();
+        View header = adapter.getView(0, null, a.findViewById(R.id.list));
+        assertEquals("\u25B8 Today  \u00b7  2", ((TextView) header).getText().toString());
+    }
+
+    @Test
+    public void aFailedSyncShowsItsReason() {
+        MainActivity a = activity();
+        Prefs.saveKeys(a, "priv", "pub");
+        Prefs.saveFeedUrl(a, "http://example.org/feed.txt"); // refused before any fetch
+        a.findViewById(R.id.syncNow).performClick();
+        assertEquals("the feed address must be an https address", ShadowToast.getTextOfLatestToast());
+        assertTrue("the button is usable again", a.findViewById(R.id.syncNow).isEnabled());
+        assertEquals("sync failed: feed address must be https",
+                ((TextView) a.findViewById(R.id.lastSync)).getText().toString());
+    }
+
+    @Test
+    public void tappingARowThatIsNotAHeaderDoesNothing() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.saveFeed(c, FEED, "2026-12-25T05:00:00Z");
+        MainActivity a = activity();
+        ListView list = a.findViewById(R.id.list);
+        list.performItemClick(list.getChildAt(1), 1, list.getAdapter().getItemId(1));
+        assertTrue("an item row is not a fold control", Prefs.collapsedGroups(a).isEmpty());
     }
 
     @Test

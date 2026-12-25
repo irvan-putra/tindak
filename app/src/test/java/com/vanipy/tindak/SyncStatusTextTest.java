@@ -130,4 +130,17 @@ public class SyncStatusTextTest {
         assertEquals("2026-13-45 99:99", SyncStatusText.shortGen("2026-13-45T99:99:00Z"));
         assertEquals("garbage", SyncStatusText.shortGen("garbage"));
     }
+
+    @Test
+    public void aDemoWithoutTheBundledListStillShowsTheRealAges() {
+        // An older install can be in demo mode with an external demo feed and
+        // no bundled list; the footer must then report the sync ages.
+        prefs.edit().putBoolean("demo_mode", true).commit();
+        Prefs.saveFeed(c, "{\"sections\":[{\"title\":\"DEMO - Reminders\",\"items\":[{\"id\":\"demo-one\"}]}]}",
+                "2026-11-13T02:00:00Z");
+        Prefs.saveCheck(c);
+        String s = SyncStatusText.build(c, Prefs.status(c));
+        assertTrue(s, s.startsWith("synced "));
+        assertTrue(s, s.contains("list changed"));
+    }
 }

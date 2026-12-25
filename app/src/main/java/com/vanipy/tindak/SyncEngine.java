@@ -29,6 +29,8 @@ import java.util.regex.Pattern;
  * CookieManager both ways.
  */
 public class SyncEngine {
+    private SyncEngine() { }
+
     // Build-time config (local.properties -> BuildConfig), never hardcoded in source:
     // the public repo ships without an endpoint and reports "feed URL not configured".
     public static final String FEED_URL = BuildConfig.FEED_URL;
@@ -128,7 +130,7 @@ public class SyncEngine {
             return;
         }
         final String feedUrl = effectiveFeedUrl(feedContext);
-        if (feedUrl == null || feedUrl.isEmpty()) {
+        if (feedUrl.isEmpty()) { // canonicalFeedUrl answers "" rather than null
             Prefs.saveStatus(context, "sync failed: feed URL not configured");
             cb.onDone(false, "feed URL not configured");
             return;

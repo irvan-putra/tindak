@@ -7,6 +7,8 @@ import org.json.JSONObject;
 
 /** Parses the decrypted feed JSON. Uses org.json (provided by the Android framework). */
 public class FeedParser {
+    private FeedParser() { }
+
     public static class Item {
         public String id, title, note, status;
         /** Optional ISO date/datetime; rendered as the row's date line, empty when the feed has none. */

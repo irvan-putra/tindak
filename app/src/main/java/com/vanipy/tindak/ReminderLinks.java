@@ -10,6 +10,7 @@ import android.widget.*;
 import android.view.View;
 /** Explicit browser links only. No auto-opening, phone numbers or custom schemes. */
 final class ReminderLinks {
+ private ReminderLinks() {}
  static void apply(TextView view, String text) {
   SpannableString value = new SpannableString(text == null ? "" : text);
   Linkify.addLinks(value, Linkify.WEB_URLS);

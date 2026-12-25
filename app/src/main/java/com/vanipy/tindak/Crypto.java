@@ -24,10 +24,15 @@ import javax.crypto.spec.SecretKeySpec;
 
 /** ECIES (P-256 + ECDH + HKDF-SHA256 + AES-256-GCM) for the widget feed. JVM-testable: no android imports. */
 public class Crypto {
+    private Crypto() { }
+
     static final String HKDF_INFO = "instinct-widget-feed-v1";
 
+    /** Every JVM and phone has EC; a test swaps this to prove the failure is reported. */
+    static String keyAlgorithm = "EC";
+
     public static KeyPair generate() throws Exception {
-        KeyPairGenerator g = KeyPairGenerator.getInstance("EC");
+        KeyPairGenerator g = KeyPairGenerator.getInstance(keyAlgorithm);
         g.initialize(new ECGenParameterSpec("secp256r1"), new SecureRandom());
         return g.generateKeyPair();
     }

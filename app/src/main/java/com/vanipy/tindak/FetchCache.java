@@ -27,26 +27,30 @@ public final class FetchCache {
 
     private FetchCache() {}
 
+    /** Every JCA implementation has SHA-256; a test swaps this to prove the failure is loud. */
+    static String digestAlgorithm = "SHA-256";
+
     static File dir(Context c) {
         return new File(c.getFilesDir(), "fetch-cache");
     }
 
-    /** Stable file name for one URL; null when SHA-256 is unavailable. */
+    /** Stable file name for one URL. */
     static String key(String url) {
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            MessageDigest md = MessageDigest.getInstance(digestAlgorithm);
             byte[] d = md.digest(url.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < 16; i++) sb.append(String.format("%02x", d[i]));
             return sb.toString();
         } catch (Exception e) {
-            return null;
+            // Never a silent miss: a cache that cannot name its files would
+            // quietly stop reusing the feed, which looks like a slow sync.
+            throw new IllegalStateException("feed cache cannot hash with " + digestAlgorithm, e);
         }
     }
 
     private static File file(Context c, String url, String suffix) {
-        String k = key(url);
-        return k == null ? null : new File(dir(c), k + suffix);
+        return new File(dir(c), key(url) + suffix);
     }
 
     static String etag(Context c, String url) {
@@ -60,7 +64,7 @@ public final class FetchCache {
 
     static byte[] body(Context c, String url) {
         File f = file(c, url, ".body");
-        if (f == null || !f.isFile()) return null;
+        if (!f.isFile()) return null;
         try (FileInputStream in = new FileInputStream(f)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -82,7 +86,6 @@ public final class FetchCache {
         File bodyFile = file(c, url, ".body");
         File etagFile = file(c, url, ".etag");
         File payloadFile = file(c, url, ".payload");
-        if (bodyFile == null || etagFile == null || payloadFile == null) return;
         if (etag == null || etag.isEmpty() || payload == null || payload.isEmpty()
                 || body == null || body.length == 0 || body.length > MAX_BYTES) {
             clear(c, url);
@@ -101,7 +104,7 @@ public final class FetchCache {
     static void clear(Context c, String url) {
         for (String suffix : new String[]{".body", ".etag", ".payload"}) {
             File f = file(c, url, suffix);
-            if (f != null && f.isFile()) {
+            if (f.isFile()) {
                 //noinspection ResultOfMethodCallIgnored
                 f.delete();
             }
@@ -115,7 +118,7 @@ public final class FetchCache {
     }
 
     private static String readText(File f) {
-        if (f == null || !f.isFile()) return null;
+        if (!f.isFile()) return null;
         try (FileInputStream in = new FileInputStream(f)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];

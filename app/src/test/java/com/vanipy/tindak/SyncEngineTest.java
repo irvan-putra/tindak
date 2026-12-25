@@ -355,6 +355,33 @@ public class SyncEngineTest {
     }
 
     @Test
+    public void aDemoWithoutTheBundledListStillFetchesItsOwnFeed() {
+        // An older install in demo mode points at its own demo feed instead of
+        // the bundled one, so the sync must still go out.
+        Prefs.saveKeys(c, "priv", "pub");
+        c.getSharedPreferences("tindak_widget", Context.MODE_PRIVATE).edit()
+                .putBoolean("demo_mode", true).commit();
+        Prefs.saveFeedUrl(c, "https://127.0.0.1:1/feed.txt");
+        List<String> done = new CopyOnWriteArrayList<>();
+        SyncEngine.run(c, (ok, message) -> done.add(ok + " " + message));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(91));
+        assertEquals(List.of("false timed out"), done);
+    }
+
+    @Test
+    public void anotherAddressOnTheSameHostIsLeftToTheWebView() {
+        Prefs.saveKeys(c, "priv", "pub");
+        Prefs.saveFeedUrl(c, "https://127.0.0.1:1/feed.txt");
+        RecordingWebView.last = null;
+        SyncEngine.run(c, (ok, message) -> { });
+        shadowOf(Looper.getMainLooper()).idle();
+        WebViewClient client = shadowOf(RecordingWebView.last).getWebViewClient();
+        // a second address on the feed host is not the payload file
+        assertNull(client.shouldInterceptRequest(RecordingWebView.last,
+                request("GET", "https://127.0.0.1:1/other.txt")));
+    }
+
+    @Test
     public void aPhoneWithNoAddressSaysSoInsteadOfLoadingAnything() {
         Prefs.saveKeys(c, "priv", "pub");
         List<String> done = new CopyOnWriteArrayList<>();
