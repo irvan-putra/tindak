@@ -91,4 +91,43 @@ public class SyncStatusTextTest {
         assertEquals("pair in app", SyncStatusText.build(c, "pair in app"));
         assertEquals("tap refresh to sync", SyncStatusText.build(c, "tap refresh to sync"));
     }
+
+    @Test
+    public void theBundledDemoSaysItIsOfflineRatherThanSynced() {
+        Prefs.ensureBuiltInDemo(c);
+        Prefs.setDemo(c, true);
+        assertEquals("Built-in demo - offline", SyncStatusText.build(c, "never synced"));
+        assertEquals("Built-in demo - offline", SyncStatusText.build(c, "never synced", true));
+    }
+
+    @Test
+    public void aListWithoutAGenerationShowsNoVersion() {
+        long now = System.currentTimeMillis();
+        prefs.edit().putLong("feed_at", now).putString("feed_gen", "").putLong("check_at", now).commit();
+        String s = SyncStatusText.build(c, Prefs.status(c));
+        assertTrue(s, s.contains("list changed"));
+        assertFalse(s, s.contains("as of"));
+    }
+
+    @Test
+    public void anAttemptWithNoReasonIsNotReportedAsAFailure() {
+        long now = System.currentTimeMillis();
+        prefs.edit().putLong("check_at", now).putLong("check_attempt_at", now + 1000)
+                .putString("check_error", "").commit();
+        String s = SyncStatusText.build(c, Prefs.status(c));
+        assertFalse(s, s.contains("failed"));
+    }
+
+    @Test
+    public void aGenerationIsShownInThePhonesOwnTimeZoneOrShortened() {
+        assertEquals("", SyncStatusText.shortGen(null));
+        assertEquals("", SyncStatusText.shortGen(""));
+        java.time.ZonedDateTime local = java.time.OffsetDateTime.parse("2026-11-12T07:01:00Z")
+                .atZoneSameInstant(java.time.ZoneId.systemDefault());
+        assertEquals(local.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                SyncStatusText.shortGen("2026-11-12T07:01:00Z"));
+        // an unparsable generation is shown as far as it reads, never dropped
+        assertEquals("2026-13-45 99:99", SyncStatusText.shortGen("2026-13-45T99:99:00Z"));
+        assertEquals("garbage", SyncStatusText.shortGen("garbage"));
+    }
 }
