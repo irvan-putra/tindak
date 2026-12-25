@@ -23,7 +23,13 @@ public class FeedSyncWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        Context c = getApplicationContext();
+        // SyncEngine has its own 90s timeout; allow a little headroom.
+        return runSync(getApplicationContext(), 120, TimeUnit.SECONDS);
+    }
+
+    /** The sync itself, with the wait it is allowed as an argument so a test can shorten it. */
+    @NonNull
+    static Result runSync(Context c, long waitFor, TimeUnit unit) {
         if (!Prefs.isPaired(c) || SyncEngine.effectiveFeedUrl(c).isEmpty()) {
             return Result.success(); // nothing to sync on an unpaired/unconfigured phone
         }
@@ -35,8 +41,7 @@ public class FeedSyncWorker extends Worker {
             done.countDown();
         });
         try {
-            // SyncEngine has its own 90s timeout; allow a little headroom.
-            if (!done.await(120, TimeUnit.SECONDS)) return Result.retry();
+            if (!done.await(waitFor, unit)) return Result.retry();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Result.retry();
