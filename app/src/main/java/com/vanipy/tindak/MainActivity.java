@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         // The feed-address field only matters on public builds with no built-in address;
         // hide it where build config already provides one so behavior stays unambiguous.
         // FEED_URL is a build-time string, never null: empty means "this build has none".
-        boolean unconfigured = !Prefs.dualConfigured(this) && SyncEngine.FEED_URL.isEmpty();
+        boolean unconfigured = !Prefs.dualConfigured(this) && SyncEngine.effectiveFeedUrl(this).isEmpty();
         feedUrlInput.setVisibility(unconfigured ? View.VISIBLE : View.GONE);
         findViewById(R.id.saveFeedUrl).setVisibility(unconfigured ? View.VISIBLE : View.GONE);
         feedUrlInput.setText(Prefs.feedUrl(this));

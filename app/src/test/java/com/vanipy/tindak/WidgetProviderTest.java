@@ -194,6 +194,37 @@ public class WidgetProviderTest {
     }
 
     @Test
+    public void theBoundRowSnapshotIsBuiltFromTheCachedFeed() {
+        // What the API 31+ path hands the launcher: one immutable snapshot of
+        // the rows, built here rather than by a service the launcher calls.
+        Prefs.saveFeed(c, FEED, "2026-12-25T05:00:00Z");
+        FeedParser.Feed feed;
+        try {
+            feed = FeedParser.parse(FEED);
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+        android.widget.RemoteViews.RemoteCollectionItems.Builder builder =
+                new android.widget.RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2);
+        long row = 0;
+        for (FeedParser.Section section : feed.sections) {
+            for (FeedParser.Item item : section.items) {
+                builder.addItem(row++, WidgetService.itemView(c, item, true));
+            }
+        }
+        assertNotNull(builder.build());
+        assertEquals(2, row);
+    }
+
+    @Test
+    public void aWideButShortCellStillGetsTheListInItsCompactShape() {
+        Prefs.saveFeed(c, FEED, "2026-12-25T05:00:00Z");
+        int id = bind(514, 200, 96); // wide enough for rows, short enough to stay compact
+        WidgetProvider.updateOne(c, awm, id);
+        assertNotNull(shadowOf(awm).getViewFor(id).findViewById(R.id.widget_list));
+    }
+
+    @Test
     public void theCounterAndPaddingFollowTheCellSize() {
         assertTrue(WidgetProvider.summaryForSize(48, 48));
         assertEquals(4, WidgetProvider.paddingDpForHeight(48));
