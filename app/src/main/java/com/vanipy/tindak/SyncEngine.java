@@ -182,18 +182,10 @@ public class SyncEngine {
                         // fetch here are the ones the scan below looks for. Fetching it
                         // ourselves keeps redirects, the byte cap and the ETag reuse
                         // identical to the Files path.
-                        try {
-                            return fetch(feedContext, url, feedHost, cm, found, main, cb, finished);
-                        } catch (Exception e) {
-                            return null; // fall back to WebView's own fetch
-                        }
+                        return fetchOrLetTheWebView(url, feedContext, feedHost, cm, found, main, cb, finished);
                     }
                     if (!url.contains("instinctusercontent.com")) return null; // let WebView handle viewer/nav
-                    try {
-                        return fetch(feedContext, url, feedHost, cm, found, main, cb, finished);
-                    } catch (Exception e) {
-                        return null; // fall back to WebView's own fetch
-                    }
+                    return fetchOrLetTheWebView(url, feedContext, feedHost, cm, found, main, cb, finished);
                 }
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -211,6 +203,17 @@ public class SyncEngine {
     }
 
     private static final int MAX_BODY = 4 * 1024 * 1024;
+
+    /** Fetch one subresource here, or answer null so the WebView fetches it itself. */
+    static WebResourceResponse fetchOrLetTheWebView(String url, Context context, String feedHost,
+                                                            CookieManager cm, String[] found, Handler main,
+                                                            Callback cb, boolean[] finished) {
+        try {
+            return fetch(context, url, feedHost, cm, found, main, cb, finished);
+        } catch (Exception e) {
+            return null; // a subresource we cannot read is not a reason to fail the sync
+        }
+    }
 
     static boolean expectedHost(String feedHost, String host) {
         // The feed's own host, plus the Files origins: api.instinct.com is part of the
@@ -268,7 +271,6 @@ public class SyncEngine {
             // already disconnected, so there is nothing left to read: refuse.
             return null;
         }
-        if (conn == null) return null;
         Map<String, List<String>> headers = conn.getHeaderFields();
         List<String> setCookies = conn.getHeaderFields().get("Set-Cookie");
         if (setCookies != null) for (String sc : setCookies) cm.setCookie(url, sc);
@@ -340,7 +342,9 @@ public class SyncEngine {
             mime = semi > 0 ? ct.substring(0, semi).trim() : ct.trim();
         }
         WebResourceResponse res = new WebResourceResponse(mime, "utf-8", code,
-                code == 200 ? "OK" : "ERR", headers == null ? java.util.Collections.emptyMap() :
+                // getHeaderFields() answers an empty map rather than null, so only
+                // the content type needs a fallback here.
+                code == 200 ? "OK" : "ERR",
                 new java.util.HashMap<>(java.util.Collections.singletonMap("Content-Type", ct == null ? mime : ct)),
                 new ByteArrayInputStream(body));
         cm.flush();

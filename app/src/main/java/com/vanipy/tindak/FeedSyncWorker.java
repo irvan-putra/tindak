@@ -46,6 +46,7 @@ public class FeedSyncWorker extends Worker {
             Thread.currentThread().interrupt();
             return Result.retry();
         }
-        return ok.get() ? Result.success() : Result.retry();
+        if (!ok.get()) return Result.retry();
+        return Result.success();
     }
 }
