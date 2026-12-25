@@ -225,6 +225,7 @@ public class SyncEngine {
                                              boolean[] finished) throws Exception {
         String current = url;
         HttpURLConnection conn = null;
+        boolean redirecting = false;
         for (int hops = 0; hops < 4; hops++) {
             conn = (HttpURLConnection) new URL(current).openConnection();
             conn.setConnectTimeout(15000);
@@ -243,16 +244,27 @@ public class SyncEngine {
             int hopCode = conn.getResponseCode();
             List<String> hopCookies = conn.getHeaderFields().get("Set-Cookie");
             if (hopCookies != null) for (String sc : hopCookies) cm.setCookie(current, sc);
-            if (hopCode >= 300 && hopCode < 400) {
+            // 304 sits in the 3xx range but it is not a redirect: it is the host
+            // saying "the bytes you hold are still current", which is answered
+            // from the cache below. Treating it as a redirect refused every
+            // conditional request, so the reuse never worked.
+            if (hopCode >= 300 && hopCode < 400 && hopCode != HttpURLConnection.HTTP_NOT_MODIFIED) {
                 String loc = conn.getHeaderField("Location");
                 conn.disconnect();
                 if (loc == null) return null;
                 String next = new URL(new URL(current), loc).toString();
                 if (!expectedHost(feedHost, new URL(next).getHost())) return null; // refuse to follow off-origin
                 current = next;
+                redirecting = true;
                 continue;
             }
+            redirecting = false;
             break;
+        }
+        if (redirecting) {
+            // The hop budget ran out on a redirect. The last connection was
+            // already disconnected, so there is nothing left to read: refuse.
+            return null;
         }
         if (conn == null) return null;
         Map<String, List<String>> headers = conn.getHeaderFields();
