@@ -65,4 +65,33 @@ public class ReminderLinksTest {
   spans[0].onClick(v);
   assertEquals("No browser available for this link",org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
  }
+
+ @Test public void onlyAWebAddressWithAHostIsTappable(){
+  assertTrue(ReminderLinks.isTappable("https://example.org/x"));
+  assertTrue(ReminderLinks.isTappable("HTTP://example.org/x"));
+  // the schemes a reminder could carry by accident, none of which may open
+  assertFalse(ReminderLinks.isTappable("tel:+628123456789"));
+  assertFalse(ReminderLinks.isTappable("mailto:someone@example.org"));
+  assertFalse(ReminderLinks.isTappable("javascript:alert(1)"));
+  assertFalse(ReminderLinks.isTappable("intent:unsafe"));
+  assertFalse(ReminderLinks.isTappable("file:/private/data"));
+  // a scheme with no host has nowhere to go
+  assertFalse(ReminderLinks.isTappable("https://"));
+  // a web scheme written without an authority has no host at all
+  assertFalse(ReminderLinks.isTappable("https:example.org/no-slashes"));
+  assertFalse(ReminderLinks.isTappable("http:feed.txt"));
+  assertFalse(ReminderLinks.isTappable("feed.txt"));
+ }
+
+ @Test public void aSpanThatIsNotAWebAddressIsDropped(){
+  // Linkify cannot produce this today; the filter is what keeps a future
+  // matcher, or a hand-built span, from opening a dialer.
+  SpannableString value=new SpannableString("call tel:+628123456789 or open https://example.org/x");
+  value.setSpan(new URLSpan("tel:+628123456789"),0,24,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+  value.setSpan(new URLSpan("https://example.org/x"),28,51,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+  ReminderLinks.keepOnlyTappableLinks(value);
+  URLSpan[] kept=value.getSpans(0,value.length(),URLSpan.class);
+  assertEquals(1,kept.length);
+  assertEquals("https://example.org/x",kept[0].getURL());
+ }
 }
