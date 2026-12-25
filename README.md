@@ -200,6 +200,9 @@ Ideas, not built yet.
 
 ## Development
 
+After cloning, run `sh ci/install-hooks.sh` once, so the identity check runs
+before every commit.
+
 - [`app/`](app/): Java Android app and widget. JDK 17, Android SDK 34, `./gradlew
   assembleDebug` and `./gradlew testDebugUnitTest`.
 - [`tools/`](tools/): the publishers (`encrypt_feed.py`, `encrypt_feed.mjs`,
