@@ -184,6 +184,11 @@ storage and JSON backups are unencrypted; keep private backups private. See
 
 Ideas, not built yet.
 
+- **Coverage from the browser task page (built).** `tools/coverage.mjs` serves the page at
+  `/tindak/tasks/`, adds and completes a task through its own dialog and filters the list in headless
+  Chrome, printing the ranges V8 executed in `app.mjs` and `model.mjs` (66/119). The gate that reads
+  the figure is not built. Tracked as issue #7.
+
 - **Due-now pill (idea).** On Android 16, while a feed item is actually due, show a Live Update
   (promoted ongoing notification): the item's title as the status-bar chip and one action that
   opens the list. It must hang on a real due item, never a re-engagement ping, so it appears only
