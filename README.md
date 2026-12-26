@@ -198,6 +198,9 @@ Ideas, not built yet.
   that need a choice; a normal version is never labelled a conflict. Nothing built. Tracked as
   issue #4.
 
+- [#5 Android checks: the app's own code under a 100% coverage gate](https://github.com/irvan-putra/tindak/issues/5)
+- [#6 The 100% coverage gate fails on every run by design, so a red check here no longer means anything](https://github.com/irvan-putra/tindak/issues/6)
+
 ## Development
 
 After cloning, run `sh ci/install-hooks.sh` once, so the identity check runs
