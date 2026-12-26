@@ -46,6 +46,26 @@ jobs:
             app/build/test-results/testDebugUnitTest/
           retention-days: 7
           if-no-files-found: error
+      # The unit figure comes from the app's own classes, and AGP writes a
+      # jacoco-agent.properties that can tell its offline runtime to record nothing. sapa
+      # was losing every app class that way; this prints, for this repository, whether that
+      # file exists and what it says, and how many classes in the unit execution file are
+      # the app's. Read-only: it changes no number the gate uses.
+      - name: What the unit execution file actually holds
+        if: always()
+        run: |
+          echo "== the coverage runtime's configuration"
+          for f in $(find app/build -name 'jacoco-agent.properties' 2>/dev/null); do
+            echo "-- $f"; cat "$f"
+          done
+          curl -sL -o /tmp/jacococli.jar https://repo1.maven.org/maven2/org/jacoco/org.jacoco.cli/0.8.12/org.jacoco.cli-0.8.12-nodeps.jar
+          for e in $(find app/build -name '*.exec'); do
+            echo "== $e"
+            java -jar /tmp/jacococli.jar execinfo "$e" > /tmp/execinfo.txt || true
+            echo "classes $(grep -cE '^[0-9a-f]{16} ' /tmp/execinfo.txt)"
+            echo "app classes $(grep -cE '^[0-9a-f]{16} .*com/vanipy/tindak/[A-Za-z]+$' /tmp/execinfo.txt)"
+            grep -E '^[0-9a-f]{16} .*com/vanipy/tindak/' /tmp/execinfo.txt | head -5
+          done
       - name: Record this run's coverage in the repository
         # The history lives where the work does: each repository with a gate writes its own
         # point in its own run, and patuh reads those public files. One point per run, keyed on
