@@ -100,8 +100,6 @@ the older lists too. Say that when explaining the feed to anyone.
   review canvas removed on 2026-11-29. Do not delete it.
 - **`UNFINISHED-log-access-v3.md`:** a note about the bot log view, and the DeltaChat bot went
   with 0.5.24. It is not a description of current code.
-- **`SOURCES.md`:** links Irvan sent, with the date and where the repo uses them. Add to it,
-  do not rewrite it.
 
 ## Where the docs live
 
@@ -112,5 +110,4 @@ the older lists too. Say that when explaining the feed to anyone.
 - `docs/paired-feed-for-another-instinct.md`: publishing for someone else's phone.
 - `browser-tasks/README.md`, `tools/release/README.md`, `tools/feed-consistency/README.md`,
   `tools/dc_relay/README.md`, `tools/feed-crypto-node.md`: the folder-level notes.
-- `SOURCES.md`: every external link Irvan sent that belongs to this repo's subject.
 - `AI-DECLARATION.md`: what the AI disclosure covers, and what it does not.
