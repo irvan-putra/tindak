@@ -12,6 +12,5 @@ was fetched once on 21 December 2026.
 
 ## Own pages and artifacts
 
-- 21 December 2026: <https://files.instinct.com/mywbfq0jyx6r-tindak-demo-feed> - Tindak demo feed. Not used in this repo.
 - 21 December 2026: <https://files.instinct.com/k61k3pqnw1wz-shared-list-webxdc-prototype-demo> - Shared list webxdc prototype demo. Not used in this repo.
 - 21 December 2026: <https://files.instinct.com/dcbbxgxvg09b-tindak-paired-reminder-feed> - Tindak paired reminder feed. Not used in this repo.
