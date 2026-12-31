@@ -206,6 +206,12 @@ Ideas, not built yet.
 - [#5 Android checks: the app's own code under a 100% coverage gate](https://github.com/irvan-putra/tindak/issues/5)
 - [#6 The 100% coverage gate fails on every run by design, so a red check here no longer means anything](https://github.com/irvan-putra/tindak/issues/6)
 - [#8 Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/tindak/issues/8)
+- [#2 Due-now pill](https://github.com/irvan-putra/tindak/issues/2)
+- [#3 Phone-side storage adapters](https://github.com/irvan-putra/tindak/issues/3)
+- [#4 Version history apart from conflicts](https://github.com/irvan-putra/tindak/issues/4)
+- [#5 Android checks: the app's own code under a 100% coverage gate](https://github.com/irvan-putra/tindak/issues/5)
+- [#6 The 100% coverage gate fails on every run by design, so a red check here no longer means anything](https://github.com/irvan-putra/tindak/issues/6)
+- [#8 Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/tindak/issues/8)
 
 ## Development
 
