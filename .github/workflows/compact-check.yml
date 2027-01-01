@@ -41,6 +41,12 @@ jobs:
           path: app/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: error
           retention-days: 7
+      - name: The coverage data the gate will verify
+        # JaCoCo skips the verification when there is no execution data, and a skipped task exits 0,
+        # so the gate would report a pass having measured nothing (cetakan #38, 1 January 2027).
+        run: |
+          exec_file=app/build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec
+          test -f "$exec_file" || { echo "no coverage data at $exec_file, so the gate below would verify nothing" >&2; exit 1; }
       - name: Coverage gate
         run: ./gradlew :app:jacocoTestCoverageVerification --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
