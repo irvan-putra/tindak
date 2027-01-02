@@ -30,6 +30,7 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
       - name: Verify compact and existing RemoteViews
+        id: tests
         run: ./gradlew testDebugUnitTest --no-daemon
       - name: Keep the unit test report
         # always(): a failing test is the one whose report matters, and an upload
@@ -126,7 +127,10 @@ jobs:
         # the run id, so a re-run cannot duplicate it. always(): a repository below its gate is
         # the one whose history matters most. Not on pull_request: a PR head is a merge commit
         # in a detached checkout, so there is nothing to push to.
-        if: always() && github.event_name != 'pull_request'
+        # The tests passing is a condition of recording (patuh#76): a run whose unit tests failed
+        # measures what the failure left behind, and a point from it is a figure the ratchet
+        # then holds this repository to. The gate and the floor still run whatever happened.
+        if: always() && github.event_name != 'pull_request' && steps.tests.outcome == 'success'
         run: |
           test -f app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml || { echo "no jacoco report found, so nothing was recorded"; exit 1; }
           COVERAGE_ROOT="$PWD" python3 "$RUNNER_TEMP/coverage_point.py" --jacoco app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml --source-path app/src/main/java
